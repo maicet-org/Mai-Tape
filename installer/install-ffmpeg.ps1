@@ -157,7 +157,7 @@ if (-not $installedOk) {
         }
     }
 
-    Write-Host "[ERROR] No se pudo instalar FFmpeg automáticamente. Puedes instalarlo luego desde Calidad y Audio -> Enviar por Discord." -ForegroundColor Red
+    Write-Host "[ERROR] No se pudo instalar FFmpeg automáticamente. Puedes instalarlo luego desde Calidad y Audio -> Comprimir." -ForegroundColor Red
     exit 1
 }
 

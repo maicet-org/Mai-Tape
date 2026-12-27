@@ -1,4 +1,5 @@
-﻿using System.Windows;
+﻿using System.IO;
+using System.Windows;
 using System.Windows.Threading;
 using MaiTape.Core.Config;
 using MaiTape.Core.Encoding;
@@ -89,16 +90,23 @@ public partial class App : Application
                 return;
             }
 
-            _trayService.PlayFeedback(payload.Sound, _configService.Current.PlayFeedbackSounds);
+            _trayService.PlayFeedback(payload.Sound, _configService.Current.PlayFeedbackSounds, _configService.Current.NotificationSoundPack);
             if (_configService.Current.ShowNotifications && payload.ShowOverlay)
             {
+                IReadOnlyList<OverlayToastAction>? actions = null;
+                if (payload.TargetIsFile && !string.IsNullOrWhiteSpace(payload.TargetPath) && File.Exists(payload.TargetPath))
+                {
+                    actions = _mainViewModel.BuildClipToastActions(payload.TargetPath, includeDiscordCompress: true);
+                }
+
                 _overlayToastService.Show(
                     payload.Title,
                     payload.Message,
                     payload.Tone,
                     _configService.Current.OverlayCorner,
                     payload.TargetPath,
-                    payload.TargetIsFile);
+                    payload.TargetIsFile,
+                    actions);
             }
         };
 

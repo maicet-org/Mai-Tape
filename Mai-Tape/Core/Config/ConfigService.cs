@@ -118,6 +118,11 @@ public sealed class ConfigService
             config.OverlayCorner = OverlayCorner.BottomRight;
         }
 
+        if (!Enum.IsDefined(config.NotificationSoundPack))
+        {
+            config.NotificationSoundPack = SoundPack.Classic;
+        }
+
         if (!Enum.IsDefined(config.Video.ResolutionScale))
         {
             config.Video.ResolutionScale = ResolutionScale.Native;
@@ -160,7 +165,17 @@ public sealed class ConfigService
         };
 
         config.ReplayBuffer.DurationSeconds = Math.Clamp(config.ReplayBuffer.DurationSeconds, 10, 180);
-        config.Discord.TargetSizeMb = Math.Clamp(config.Discord.TargetSizeMb, 5.0, 100.0);
+        config.Discord.TargetSizeMb = Math.Clamp(config.Discord.TargetSizeMb, 5.0, 1024.0);
+        config.Discord.AutoCompressMaxDurationSeconds = config.Discord.AutoCompressMaxDurationSeconds switch
+        {
+            <= 0 => 0,
+            <= 30 => 30,
+            <= 60 => 60,
+            <= 120 => 120,
+            <= 180 => 180,
+            <= 300 => 300,
+            _ => 600
+        };
     }
 
     private static bool IsValidDirectoryPath(string path)

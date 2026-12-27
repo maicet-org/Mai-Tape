@@ -42,6 +42,14 @@ public enum OverlayCorner
     TopLeft
 }
 
+public enum SoundPack
+{
+    Classic,
+    Soft,
+    Minimal,
+    Crystal
+}
+
 [Flags]
 public enum HotkeyModifiers : uint
 {
@@ -192,8 +200,9 @@ public sealed class ReplayBufferSettings
 
 public sealed class DiscordSettings
 {
-    public double TargetSizeMb { get; set; } = 10.0;
+    public double TargetSizeMb { get; set; } = 20.0;
     public bool AutoCompress { get; set; } = false;
+    public int AutoCompressMaxDurationSeconds { get; set; } = 120;
     public bool CopyToClipboard { get; set; } = true;
     public string? FfmpegPath { get; set; }
     public bool InitialFfmpegSearchCompleted { get; set; } = false;
@@ -244,6 +253,7 @@ public sealed class AppConfig
     public bool StartMinimizedToTray { get; set; } = false;
     public bool MinimizeToTrayOnClose { get; set; } = true;
     public bool PlayFeedbackSounds { get; set; } = true;
+    public SoundPack NotificationSoundPack { get; set; } = SoundPack.Classic;
     public bool ShowNotifications { get; set; } = true;
     public bool CheckForUpdatesOnStartup { get; set; } = true;
     public OverlayCorner OverlayCorner { get; set; } = OverlayCorner.BottomRight;

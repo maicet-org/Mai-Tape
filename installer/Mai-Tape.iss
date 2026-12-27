@@ -1,13 +1,13 @@
 ; Script de Inno Setup 6 para Mai-Tape
 #define AppName "Mai-Tape"
 #ifndef AppVersion
-  #define AppVersion "1.0.0"
+  #define AppVersion "1.1.0"
 #endif
 #define AppPublisher "Mai-Tape"
 #define AppURL "https://github.com/maicet-org/Mai-Tape"
 #define AppExeName "Mai-Tape.exe"
 #ifndef PublishDir
-  #define PublishDir "..\dist\Mai-Tape-1.0.0-win-x64\app"
+  #define PublishDir "..\dist\Mai-Tape-1.1.0-win-x64\app"
 #endif
 
 [Setup]
@@ -43,7 +43,7 @@ Name: "spanish"; MessagesFile: "compiler:Languages\Spanish.isl"
 [Tasks]
 Name: "desktopicon"; Description: "Crear un acceso directo en el Escritorio"; GroupDescription: "Opciones adicionales:"
 Name: "startup"; Description: "Iniciar Mai-Tape minimizado con Windows"; GroupDescription: "Opciones adicionales:"; Flags: unchecked
-Name: "installffmpeg"; Description: "Instalar FFmpeg y agregarlo al PATH del usuario (para comprimir clips para Discord)"; GroupDescription: "Dependencias opcionales:"; Check: ShouldOfferFfmpegInstall
+Name: "installffmpeg"; Description: "Instalar FFmpeg y agregarlo al PATH del usuario (para comprimir clips)"; GroupDescription: "Dependencias opcionales:"; Check: ShouldOfferFfmpegInstall
 
 [Files]
 Source: "{#PublishDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs

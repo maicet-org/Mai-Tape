@@ -1,4 +1,5 @@
 using System.Drawing.Drawing2D;
+using MaiTape.Core.Config;
 using MaiTape.Core.State;
 using MaiTape.Core.System;
 using Drawing = System.Drawing;
@@ -99,10 +100,10 @@ public sealed class TrayService : IDisposable
         }
     }
 
-    public void PlayFeedback(SoundCue sound, bool playSound)
+    public void PlayFeedback(SoundCue sound, bool playSound, SoundPack soundPack = SoundPack.Classic)
     {
         if (_disposed || !playSound || sound == SoundCue.None) return;
-        SoundFeedbackService.Play(sound);
+        SoundFeedbackService.Play(sound, soundPack);
     }
 
     private void SwapIcon(TrayStatus status)
@@ -111,19 +112,23 @@ public sealed class TrayService : IDisposable
         using (Drawing.Graphics g = Drawing.Graphics.FromImage(bmp))
         {
             g.SmoothingMode = SmoothingMode.AntiAlias;
+            g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+            g.CompositingQuality = CompositingQuality.HighQuality;
             g.Clear(Drawing.Color.Transparent);
 
             using var bgBrush = new Drawing.SolidBrush(Drawing.Color.FromArgb(22, 26, 33));
-            using var borderPen = new Drawing.Pen(Drawing.Color.FromArgb(72, 82, 102), 2f);
-            using GraphicsPath rectPath = CreateRoundedRect(new Drawing.RectangleF(2, 2, 28, 28), 7f);
+            using GraphicsPath rectPath = CreateRoundedRect(new Drawing.RectangleF(1f, 1f, 30f, 30f), 7.5f);
             g.FillPath(bgBrush, rectPath);
-            g.DrawPath(borderPen, rectPath);
 
             // Emblema minimalista de cinta / carrete
-            using var reelPen = new Drawing.Pen(Drawing.Color.FromArgb(230, 233, 240), 2f);
-            g.DrawEllipse(reelPen, 7, 10, 8, 8);
-            g.DrawEllipse(reelPen, 17, 10, 8, 8);
-            g.DrawLine(reelPen, 11, 18, 21, 18);
+            using var reelPen = new Drawing.Pen(Drawing.Color.FromArgb(230, 233, 240), 2.1f)
+            {
+                StartCap = LineCap.Round,
+                EndCap = LineCap.Round
+            };
+            g.DrawEllipse(reelPen, 6.25f, 11.5f, 8.5f, 8.5f);
+            g.DrawEllipse(reelPen, 17.25f, 11.5f, 8.5f, 8.5f);
+            g.DrawLine(reelPen, 10.5f, 20.0f, 21.5f, 20.0f);
 
             Drawing.Color dotColor = status switch
             {
@@ -133,7 +138,7 @@ public sealed class TrayService : IDisposable
             };
 
             using var dotBrush = new Drawing.SolidBrush(dotColor);
-            g.FillEllipse(dotBrush, 21, 4, 8, 8);
+            g.FillEllipse(dotBrush, 20.75f, 3.75f, 7.0f, 7.0f);
         }
 
         nint newHIcon = bmp.GetHicon();

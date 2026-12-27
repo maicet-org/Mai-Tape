@@ -77,7 +77,7 @@ public sealed class DiscordCompressor
         RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
     private static readonly Regex DiscordSuffixRegex = new(
-        @"_discord(?:_\d+(?:\.\d+)?MB)?(?:_\d+)?$",
+        @"_(?:discord|compressed|comprimido)(?:_\d+(?:\.\d+)?(?:MB|GB))?(?:_\d+)?$",
         RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
     private static readonly HashSet<string> SkippedDirectoryNames = new(StringComparer.OrdinalIgnoreCase)
@@ -544,7 +544,7 @@ public sealed class DiscordCompressor
         double targetSizeMb,
         int preferredAudioBitrateKbps = 128)
     {
-        double clampedTargetMb = Math.Clamp(targetSizeMb, 5.0, 100.0);
+        double clampedTargetMb = Math.Clamp(targetSizeMb, 5.0, 1024.0);
         double duration = Math.Max(0.5, probe.DurationSeconds);
         double totalBudgetKbps = (clampedTargetMb * 8192.0 * 0.95) / duration;
 
@@ -600,7 +600,7 @@ public sealed class DiscordCompressor
         }
 
         long originalBytes = new FileInfo(inputPath).Length;
-        double targetMb = Math.Clamp(settings.TargetSizeMb, 5.0, 100.0);
+        double targetMb = Math.Clamp(settings.TargetSizeMb, 5.0, 1024.0);
         long alreadyFitsLimit = (long)(targetMb * 1_000_000.0 * 0.99);
 
         if (originalBytes <= alreadyFitsLimit &&
@@ -629,7 +629,7 @@ public sealed class DiscordCompressor
                 OriginalBytes: originalBytes,
                 OutputBytes: 0,
                 AlreadyUnderTarget: false,
-                Message: "No se encontró FFmpeg. Instala FFmpeg o selecciona ffmpeg.exe en Calidad y Audio → Enviar por Discord.");
+                Message: "No se encontró FFmpeg. Instala FFmpeg o selecciona ffmpeg.exe en Calidad y Audio → Comprimir.");
         }
 
         progress?.Report(new DiscordCompressionProgress(2, "Analizando clip..."));
@@ -1411,8 +1411,10 @@ public sealed class DiscordCompressor
             cleanStem = rawStem;
         }
 
-        string tag = targetMb.ToString("0.#", CultureInfo.InvariantCulture);
-        string baseName = $"{cleanStem}_discord_{tag}MB";
+        string sizeTag = targetMb >= 1000.0
+            ? "1GB"
+            : $"{targetMb.ToString("0.#", CultureInfo.InvariantCulture)}MB";
+        string baseName = $"{cleanStem}_comprimido_{sizeTag}";
         string candidate = Path.Combine(directory, $"{baseName}.mp4");
 
         int suffix = 2;

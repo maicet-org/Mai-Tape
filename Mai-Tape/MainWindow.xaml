@@ -584,7 +584,7 @@
                                                                 Command="{Binding DataContext.CopyClipCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                                                 CommandParameter="{Binding}"
                                                                 Margin="0,0,6,0" />
-                                                        <Button Content="Discord"
+                                                        <Button Content="Comprimir"
                                                                 Style="{StaticResource SecondaryButtonStyle}"
                                                                 Command="{Binding DataContext.CompressClipForDiscordCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                                                 CommandParameter="{Binding}"
@@ -867,10 +867,10 @@
                                 </StackPanel>
                             </Border>
 
-                            <!-- Discord -->
+                            <!-- Compresión -->
                             <Border Style="{StaticResource CardBorderStyle}">
                                 <StackPanel>
-                                    <TextBlock Text="Enviar por Discord" Style="{StaticResource CardTitleStyle}" Margin="0,0,0,12" />
+                                    <TextBlock Text="Comprimir" Style="{StaticResource CardTitleStyle}" Margin="0,0,0,12" />
 
                                     <Grid Margin="0,0,0,12">
                                         <Grid.ColumnDefinitions>
@@ -884,9 +884,34 @@
                                         <ComboBox Grid.Column="1"
                                                   Style="{StaticResource ModernComboBoxStyle}"
                                                   ItemsSource="{Binding DiscordTargetOptions}"
-                                                  DisplayMemberPath="Label"
                                                   SelectedValuePath="Value"
-                                                  SelectedValue="{Binding DiscordTargetSizeMb}" />
+                                                  SelectedValue="{Binding DiscordTargetSizeMb}">
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate>
+                                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+                                                        <StackPanel Orientation="Horizontal"
+                                                                    Margin="8,0,0,0"
+                                                                    VerticalAlignment="Center"
+                                                                    Visibility="{Binding ShowDiscordBadge, Converter={StaticResource BoolToVis}}">
+                                                            <Viewbox Width="14"
+                                                                     Height="11"
+                                                                     VerticalAlignment="Center"
+                                                                     Margin="0,1,4,0">
+                                                                <Canvas Width="127.14" Height="96.36">
+                                                                    <Path Fill="#5865F2"
+                                                                          Data="M107.7,8.07A105.15,105.15,0,0,0,81.47,0a72.06,72.06,0,0,0-3.36,6.83A97.68,97.68,0,0,0,49,6.83,72.37,72.37,0,0,0,45.64,0,105.89,105.89,0,0,0,19.39,8.09C2.79,32.65-1.71,56.6.54,80.21h0A105.73,105.73,0,0,0,32.71,96.36,77.7,77.7,0,0,0,39.6,85.25a68.42,68.42,0,0,1-10.85-5.18c.91-.66,1.8-1.34,2.66-2a75.57,75.57,0,0,0,64.32,0c.87.71,1.76,1.39,2.66,2a68.68,68.68,0,0,1-10.87,5.19,77,77,0,0,0,6.89,11.1A105.25,105.25,0,0,0,126.6,80.22h0C129.24,52.84,122.09,29.11,107.7,8.07ZM42.45,65.69C36.18,65.69,31,60,31,53s5-12.74,11.43-12.74S54,46,53.89,53,48.84,65.69,42.45,65.69Zm42.24,0C78.41,65.69,73.25,60,73.25,53s5-12.74,11.44-12.74S96.23,46,96.12,53,91.08,65.69,84.69,65.69Z" />
+                                                                </Canvas>
+                                                            </Viewbox>
+                                                            <TextBlock Text="{Binding BadgeText}"
+                                                                       FontSize="11.5"
+                                                                       Foreground="{StaticResource TextSecondaryBrush}"
+                                                                       VerticalAlignment="Center" />
+                                                        </StackPanel>
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
                                     </Grid>
 
                                     <Grid Margin="0,0,0,12">
@@ -901,6 +926,24 @@
                                         <CheckBox Grid.Column="1"
                                                   Style="{StaticResource SwitchToggleStyle}"
                                                   IsChecked="{Binding DiscordAutoCompress}" />
+                                    </Grid>
+
+                                    <Grid Margin="0,0,0,12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="260" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="Duración máxima automática" Style="{StaticResource FieldLabelStyle}" />
+                                            <TextBlock Text="Omite la compresión automática en videos más largos que este límite." Style="{StaticResource FieldHintStyle}" />
+                                        </StackPanel>
+                                        <ComboBox Grid.Column="1"
+                                                  Style="{StaticResource ModernComboBoxStyle}"
+                                                  ItemsSource="{Binding DiscordAutoCompressMaxDurationOptions}"
+                                                  DisplayMemberPath="Label"
+                                                  SelectedValuePath="Value"
+                                                  SelectedValue="{Binding DiscordAutoCompressMaxDurationSeconds}"
+                                                  IsEnabled="{Binding DiscordAutoCompress}" />
                                     </Grid>
 
                                     <Grid Margin="0,0,0,12">
@@ -1133,7 +1176,7 @@
                                                 Command="{Binding TestOverlayCommand}" />
                                     </Grid>
 
-                                    <Grid Margin="0,0,0,14">
+                                    <Grid Margin="0,0,0,12">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*" />
                                             <ColumnDefinition Width="Auto" />
@@ -1143,6 +1186,31 @@
                                             <TextBlock Text="Tono breve al grabar o guardar un clip." Style="{StaticResource FieldHintStyle}" />
                                         </StackPanel>
                                         <CheckBox Grid.Column="1" Style="{StaticResource SwitchToggleStyle}" IsChecked="{Binding PlayFeedbackSounds}" />
+                                    </Grid>
+
+                                    <Grid Margin="0,0,0,14">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="200" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="Estilo de sonido" Style="{StaticResource FieldLabelStyle}" />
+                                            <TextBlock Text="Elige el tono que suena al grabar o guardar un clip." Style="{StaticResource FieldHintStyle}" />
+                                        </StackPanel>
+                                        <ComboBox Grid.Column="1"
+                                                  Style="{StaticResource ModernComboBoxStyle}"
+                                                  ItemsSource="{Binding SoundPackOptions}"
+                                                  DisplayMemberPath="Label"
+                                                  SelectedValuePath="Value"
+                                                  SelectedValue="{Binding NotificationSoundPack}"
+                                                  IsEnabled="{Binding PlayFeedbackSounds}"
+                                                  Margin="12,0,8,0" />
+                                        <Button Grid.Column="2"
+                                                Content="Probar"
+                                                Style="{StaticResource SecondaryButtonStyle}"
+                                                Command="{Binding TestSoundCommand}"
+                                                IsEnabled="{Binding PlayFeedbackSounds}" />
                                     </Grid>
 
                                     <TextBlock FontSize="11" Foreground="{StaticResource TextMutedBrush}" TextTrimming="CharacterEllipsis">

@@ -4,6 +4,25 @@ using MaiTape.Core.State;
 
 namespace MaiTape.UI.Services;
 
+public enum OverlayToastIcon
+{
+    None,
+    Compress,
+    Copy,
+    Folder,
+    Check
+}
+
+public sealed record OverlayToastAction(
+    OverlayToastIcon Icon,
+    Action Callback,
+    string ToolTip,
+    bool CloseOnInvoke = true,
+    OverlayToastIcon InvokedIcon = OverlayToastIcon.None,
+    string? InvokedToolTip = null,
+    bool IsBlocked = false,
+    string? BlockedMessage = null);
+
 public sealed class OverlayToastService
 {
     private readonly Dispatcher _dispatcher;
@@ -20,7 +39,8 @@ public sealed class OverlayToastService
         OverlayTone tone,
         OverlayCorner corner,
         string? targetPath = null,
-        bool targetIsFile = false)
+        bool targetIsFile = false,
+        IReadOnlyList<OverlayToastAction>? actions = null)
     {
         _dispatcher.BeginInvoke(() =>
         {
@@ -30,7 +50,7 @@ public sealed class OverlayToastService
                 _activeToast = null;
             }
 
-            var toast = new OverlayToastWindow(title, message, tone, corner, targetPath, targetIsFile);
+            var toast = new OverlayToastWindow(title, message, tone, corner, targetPath, targetIsFile, actions);
             toast.Closed += (_, _) =>
             {
                 if (ReferenceEquals(_activeToast, toast))
@@ -41,6 +61,14 @@ public sealed class OverlayToastService
 
             _activeToast = toast;
             toast.Show();
+        });
+    }
+
+    public void UpdateActionBlockedState(OverlayToastIcon icon, bool isBlocked, string? blockedMessage = null)
+    {
+        _dispatcher.BeginInvoke(() =>
+        {
+            _activeToast?.UpdateActionBlockedState(icon, isBlocked, blockedMessage);
         });
     }
 

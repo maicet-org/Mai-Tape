@@ -14,6 +14,8 @@ public sealed record NotificationPayload(
     OverlayTone Tone = OverlayTone.Info,
     bool ShowOverlay = true);
 
+public sealed record ClipSavedEventArgs(string FilePath, double? DurationSeconds);
+
 public sealed class RecorderCoordinator : IDisposable
 {
     private const long MinDirectRecordingFreeBytes = 150L * 1024L * 1024L;
@@ -50,7 +52,7 @@ public sealed class RecorderCoordinator : IDisposable
     public event EventHandler<RecorderSnapshot>? StateChanged;
     public event EventHandler<NotificationPayload>? NotificationRequested;
     public event EventHandler<IReadOnlyDictionary<HotkeyAction, string?>>? HotkeyConflictsChanged;
-    public event EventHandler<string>? ClipSaved;
+    public event EventHandler<ClipSavedEventArgs>? ClipSaved;
     public event EventHandler? WindowPickerRequested;
     public event EventHandler? RecordingStarting;
 
@@ -144,7 +146,7 @@ public sealed class RecorderCoordinator : IDisposable
             RaiseRecordingStarting();
             SelectedMonitor = monitor;
             Task? startSoundTask = _configService.Current.PlayFeedbackSounds
-                ? SoundFeedbackService.PlayAsync(SoundCue.StartRecording, drainDelayMs: 80)
+                ? SoundFeedbackService.PlayAsync(SoundCue.StartRecording, _configService.Current.NotificationSoundPack, drainDelayMs: 80)
                 : null;
 
             string outputPath = BuildOutputPath("Screen");
@@ -572,7 +574,7 @@ public sealed class RecorderCoordinator : IDisposable
 
         if (result.Success && hasFile)
         {
-            ClipSaved?.Invoke(this, outputPath);
+            ClipSaved?.Invoke(this, new ClipSavedEventArgs(outputPath, result.SavedDurationSeconds));
         }
 
         int titleSeconds = result.SavedDurationSeconds is { } sec
@@ -639,7 +641,7 @@ public sealed class RecorderCoordinator : IDisposable
 
         RaiseRecordingStarting();
         Task? startSoundTask = _configService.Current.PlayFeedbackSounds
-            ? SoundFeedbackService.PlayAsync(SoundCue.StartRecording, drainDelayMs: 80)
+            ? SoundFeedbackService.PlayAsync(SoundCue.StartRecording, _configService.Current.NotificationSoundPack, drainDelayMs: 80)
             : null;
 
         string outputPath = BuildOutputPath(prefix);
@@ -690,7 +692,8 @@ public sealed class RecorderCoordinator : IDisposable
         bool hasFile = !string.IsNullOrWhiteSpace(outputPath) && File.Exists(outputPath);
         if (result.Success && hasFile && !string.IsNullOrWhiteSpace(outputPath))
         {
-            ClipSaved?.Invoke(this, outputPath);
+            double? durationSec = result.SavedDurationSeconds ?? (elapsed.TotalSeconds > 0 ? elapsed.TotalSeconds : null);
+            ClipSaved?.Invoke(this, new ClipSavedEventArgs(outputPath, durationSec));
         }
 
         string title = result.Success

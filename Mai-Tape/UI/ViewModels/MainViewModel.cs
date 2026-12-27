@@ -12,6 +12,12 @@ namespace MaiTape.UI.ViewModels;
 
 public sealed record OptionItem<T>(string Label, T Value);
 
+public sealed record CompressionTargetOption(
+    string Label,
+    double Value,
+    bool ShowDiscordBadge = false,
+    string? BadgeText = null);
+
 public sealed class MainViewModel : ObservableObject, IDisposable
 {
     private readonly ConfigService _configService;
@@ -34,6 +40,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     private CancellationTokenSource? _updateCts;
     private readonly FfmpegInstaller _ffmpegInstaller = new();
     private string? _activeCompressionPath;
+    private string? _pendingAutoCompressPath;
+    private bool _isActiveCompressionAutomatic;
     private double _activeCompressionProgress;
     private string? _activeCompressionStatus;
     private bool _isCompressingAny;
@@ -115,13 +123,33 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         new("256 kbps (máxima)", 256)
     ];
 
-    public IReadOnlyList<OptionItem<double>> DiscordTargetOptions { get; } =
+    public IReadOnlyList<CompressionTargetOption> DiscordTargetOptions { get; } =
     [
-        new("10 MB (Discord gratis)", 10.0),
-        new("20 MB", 20.0),
+        new("10 MB", 10.0),
+        new("20 MB", 20.0, ShowDiscordBadge: true, BadgeText: "Gratis"),
         new("25 MB", 25.0),
-        new("50 MB (Nitro Basic)", 50.0),
-        new("100 MB (Nitro)", 100.0),
+        new("50 MB", 50.0, ShowDiscordBadge: true, BadgeText: "Nitro Basic"),
+        new("100 MB", 100.0),
+        new("1 GB", 1000.0, ShowDiscordBadge: true, BadgeText: "Nitro")
+    ];
+
+    public IReadOnlyList<OptionItem<int>> DiscordAutoCompressMaxDurationOptions { get; } =
+    [
+        new("30 segundos", 30),
+        new("1 minuto", 60),
+        new("2 minutos (recomendado)", 120),
+        new("3 minutos", 180),
+        new("5 minutos", 300),
+        new("10 minutos", 600),
+        new("Sin límite", 0)
+    ];
+
+    public IReadOnlyList<OptionItem<SoundPack>> SoundPackOptions { get; } =
+    [
+        new("Clásico", SoundPack.Classic),
+        new("Suave", SoundPack.Soft),
+        new("Minimal", SoundPack.Minimal),
+        new("Cristal", SoundPack.Crystal)
     ];
 
     public RelayCommand ToggleReplayCommand { get; }
@@ -143,6 +171,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     public RelayCommand DeleteClipCommand { get; }
     public RelayCommand DismissBannerCommand { get; }
     public RelayCommand TestOverlayCommand { get; }
+    public RelayCommand TestSoundCommand { get; }
     public RelayCommand ResetHotkeysCommand { get; }
     public RelayCommand BrowseFfmpegCommand { get; }
     public RelayCommand ResetFfmpegPathCommand { get; }
@@ -278,6 +307,9 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         });
         DismissBannerCommand = new RelayCommand(() => StatusBannerMessage = null);
         TestOverlayCommand = new RelayCommand(ShowTestOverlay);
+        TestSoundCommand = new RelayCommand(
+            () => SoundFeedbackService.Play(SoundCue.ClipSaved, NotificationSoundPack),
+            () => PlayFeedbackSounds);
         ResetHotkeysCommand = new RelayCommand(ResetDefaultHotkeys);
         BrowseFfmpegCommand = new RelayCommand(BrowseFfmpegExecutable, () => CanSearchFfmpeg);
         ResetFfmpegPathCommand = new RelayCommand(() => FfmpegPath = null, () => CanSearchFfmpeg);
@@ -352,7 +384,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         {
             Version? version = typeof(MainViewModel).Assembly.GetName().Version;
             return version is null
-                ? "v1.0.0"
+                ? "v1.1.0"
                 : $"v{version.Major}.{version.Minor}.{Math.Max(0, version.Build)}";
         }
     }
@@ -694,7 +726,10 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     }
 
     public string DiscordCompressToolTip =>
-        $"Comprimir por debajo de {DiscordTargetSizeMb:0.#} MB para Discord";
+        $"Comprimir por debajo de {FormatTargetSizeLabel(DiscordTargetSizeMb)}";
+
+    private static string FormatTargetSizeLabel(double targetMb)
+        => targetMb >= 1000.0 ? "1 GB" : $"{targetMb:0.#} MB";
 
     public bool IsCompressingAny
     {
@@ -818,6 +853,20 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             if (_configService.Current.Discord.AutoCompress != value)
             {
                 _configService.Current.Discord.AutoCompress = value;
+                OnPropertyChanged();
+                ScheduleConfigSave();
+            }
+        }
+    }
+
+    public int DiscordAutoCompressMaxDurationSeconds
+    {
+        get => _configService.Current.Discord.AutoCompressMaxDurationSeconds;
+        set
+        {
+            if (_configService.Current.Discord.AutoCompressMaxDurationSeconds != value)
+            {
+                _configService.Current.Discord.AutoCompressMaxDurationSeconds = value;
                 OnPropertyChanged();
                 ScheduleConfigSave();
             }
@@ -1011,6 +1060,21 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             if (_configService.Current.PlayFeedbackSounds != value)
             {
                 _configService.Current.PlayFeedbackSounds = value;
+                OnPropertyChanged();
+                TestSoundCommand.RaiseCanExecuteChanged();
+                ScheduleConfigSave();
+            }
+        }
+    }
+
+    public SoundPack NotificationSoundPack
+    {
+        get => _configService.Current.NotificationSoundPack;
+        set
+        {
+            if (_configService.Current.NotificationSoundPack != value)
+            {
+                _configService.Current.NotificationSoundPack = value;
                 OnPropertyChanged();
                 ScheduleConfigSave();
             }
@@ -1497,9 +1561,15 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             cts = new CancellationTokenSource();
             _compressionCts = cts;
             _activeCompressionPath = filePath;
+            _isActiveCompressionAutomatic = isAutomatic;
+            if (string.Equals(_pendingAutoCompressPath, filePath, StringComparison.OrdinalIgnoreCase))
+            {
+                _pendingAutoCompressPath = null;
+            }
             _activeCompressionProgress = 0;
             _activeCompressionStatus = isAutomatic ? "Comprimiendo automáticamente..." : "Preparando compresión...";
             IsCompressingAny = true;
+            SyncToastCompressState();
 
             UpdateClipCompressionVisual(filePath, isCompressing: true, _activeCompressionProgress, _activeCompressionStatus);
 
@@ -1537,18 +1607,21 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
             if (result.WasCancelled)
             {
-                SetBanner("Compresión para Discord cancelada.", isError: false);
+                SetBanner("Compresión cancelada.", isError: false);
                 return;
             }
 
             if (!result.Success)
             {
-                SetBanner($"Compresión para Discord: {result.Message}", isError: true);
+                string errorBanner = result.Message.StartsWith("Error al comprimir", StringComparison.OrdinalIgnoreCase)
+                    ? result.Message
+                    : $"Error al comprimir: {result.Message}";
+                SetBanner(errorBanner, isError: true);
                 if (!IsRecording)
                 {
                     if (PlayFeedbackSounds)
                     {
-                        SoundFeedbackService.Play(SoundCue.Error);
+                        SoundFeedbackService.Play(SoundCue.Error, NotificationSoundPack);
                     }
 
                     if (ShowNotifications)
@@ -1572,10 +1645,10 @@ public sealed class MainViewModel : ObservableObject, IDisposable
                 copied = ClipsLibraryService.CopyFileToClipboard(result.OutputPath);
             }
 
-            string targetLabel = $"{DiscordTargetSizeMb:0.#} MB";
+            string targetLabel = FormatTargetSizeLabel(DiscordTargetSizeMb);
             string baseMessage = result.AlreadyUnderTarget
                 ? $"El clip ya pesa menos de {targetLabel} ({DiscordCompressor.FormatSize(result.OriginalBytes)})."
-                : $"Listo para Discord ({DiscordCompressor.FormatSize(result.OriginalBytes)} → {DiscordCompressor.FormatSize(result.OutputBytes)}).";
+                : $"Clip comprimido ({DiscordCompressor.FormatSize(result.OriginalBytes)} → {DiscordCompressor.FormatSize(result.OutputBytes)}).";
 
             string fullMessage = copied
                 ? $"{baseMessage} Copiado al portapapeles (listo para Ctrl+V)."
@@ -1586,14 +1659,18 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             {
                 if (PlayFeedbackSounds)
                 {
-                    SoundFeedbackService.Play(SoundCue.ClipSaved);
+                    SoundFeedbackService.Play(SoundCue.ClipSaved, NotificationSoundPack);
                 }
 
                 if (ShowNotifications)
                 {
                     string overlayTitle = result.AlreadyUnderTarget
-                        ? $"Clip listo para Discord ({targetLabel})"
+                        ? $"Clip ya bajo el límite ({targetLabel})"
                         : $"Clip comprimido ({DiscordCompressor.FormatSize(result.OutputBytes)})";
+
+                    IReadOnlyList<OverlayToastAction>? actions = !string.IsNullOrWhiteSpace(result.OutputPath)
+                        ? BuildClipToastActions(result.OutputPath, includeDiscordCompress: false)
+                        : null;
 
                     _overlayToastService.Show(
                         overlayTitle,
@@ -1601,7 +1678,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
                         OverlayTone.Success,
                         OverlayCorner,
                         result.OutputPath,
-                        targetIsFile: !string.IsNullOrWhiteSpace(result.OutputPath));
+                        targetIsFile: !string.IsNullOrWhiteSpace(result.OutputPath),
+                        actions);
                 }
             }
         }
@@ -1611,8 +1689,14 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             if (string.Equals(_activeCompressionPath, filePath, StringComparison.OrdinalIgnoreCase))
             {
                 _activeCompressionPath = null;
+                _isActiveCompressionAutomatic = false;
                 _activeCompressionProgress = 0;
                 _activeCompressionStatus = null;
+            }
+
+            if (string.Equals(_pendingAutoCompressPath, filePath, StringComparison.OrdinalIgnoreCase))
+            {
+                _pendingAutoCompressPath = null;
             }
 
             if (ReferenceEquals(_compressionCts, cts))
@@ -1622,6 +1706,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
             cts?.Dispose();
             IsCompressingAny = false;
+            SyncToastCompressState();
             _compressionGate.Release();
         }
     }
@@ -1653,12 +1738,75 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         }
     }
 
+    public IReadOnlyList<OverlayToastAction> BuildClipToastActions(string filePath, bool includeDiscordCompress)
+    {
+        var actions = new List<OverlayToastAction>(3);
+        if (includeDiscordCompress)
+        {
+            string? blockedReason = GetCompressBlockedReason(filePath);
+            actions.Add(new OverlayToastAction(
+                OverlayToastIcon.Compress,
+                () => RequestCompressFromToast(filePath),
+                ToolTip: DiscordCompressToolTip,
+                CloseOnInvoke: true,
+                IsBlocked: blockedReason is not null,
+                BlockedMessage: blockedReason));
+        }
+
+        actions.Add(new OverlayToastAction(
+            OverlayToastIcon.Copy,
+            () =>
+            {
+                bool ok = ClipsLibraryService.CopyFileToClipboard(filePath);
+                string fileName = Path.GetFileName(filePath);
+                SetBanner(
+                    ok ? $"Clip \"{fileName}\" copiado al portapapeles." : "No se pudo copiar el archivo al portapapeles.",
+                    !ok);
+            },
+            ToolTip: "Copiar al portapapeles",
+            CloseOnInvoke: false,
+            InvokedIcon: OverlayToastIcon.Check,
+            InvokedToolTip: "Copiado"));
+
+        actions.Add(new OverlayToastAction(
+            OverlayToastIcon.Folder,
+            () => ClipsLibraryService.RevealInExplorer(filePath),
+            ToolTip: "Abrir ubicación del archivo",
+            CloseOnInvoke: true));
+
+        return actions;
+    }
+
+    private void RequestCompressFromToast(string filePath)
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        if (IsCompressingAny)
+        {
+            SetBanner("Ya hay una compresión en curso. Espera a que termine o cancélala en Clips.", isError: true);
+            return;
+        }
+
+        _ = CompressPathAsync(filePath, isAutomatic: false);
+    }
+
     private void ShowTestOverlay()
     {
         if (PlayFeedbackSounds)
         {
-            SoundFeedbackService.Play(SoundCue.ClipSaved);
+            SoundFeedbackService.Play(SoundCue.ClipSaved, NotificationSoundPack);
         }
+
+        string? previewBlockedReason = IsCompressingAny ? "Ya hay una compresión en curso." : null;
+        OverlayToastAction[] previewActions =
+        [
+            new(OverlayToastIcon.Compress, () => SetBanner("Vista previa: desde aquí puedes comprimir el clip.", isError: false), ToolTip: DiscordCompressToolTip, CloseOnInvoke: true, IsBlocked: previewBlockedReason is not null, BlockedMessage: previewBlockedReason),
+            new(OverlayToastIcon.Copy, () => SetBanner("Vista previa: desde aquí puedes copiar el clip al portapapeles.", isError: false), ToolTip: "Copiar al portapapeles", CloseOnInvoke: false, InvokedIcon: OverlayToastIcon.Check, InvokedToolTip: "Copiado"),
+            new(OverlayToastIcon.Folder, () => ClipsLibraryService.OpenFolder(OutputDirectory), ToolTip: "Abrir ubicación del archivo", CloseOnInvoke: true)
+        ];
 
         _overlayToastService.Show(
             $"Clip guardado ({ReplayDurationSeconds}s)",
@@ -1666,7 +1814,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             OverlayTone.Success,
             OverlayCorner,
             OutputDirectory,
-            targetIsFile: false);
+            targetIsFile: false,
+            previewActions);
     }
 
     public void SetHotkeyCaptureActive(bool active)
@@ -1730,8 +1879,60 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         }
     }
 
-    private void OnCoordinatorClipSaved(object? sender, string outputPath)
+    private bool ShouldAutoCompressSync(double? knownDurationSeconds)
     {
+        if (!DiscordAutoCompress)
+        {
+            return false;
+        }
+
+        int maxDurationSec = DiscordAutoCompressMaxDurationSeconds;
+        if (maxDurationSec > 0 && knownDurationSeconds is { } known && known > 0 && known > maxDurationSec)
+        {
+            return false;
+        }
+
+        return true;
+    }
+
+    private string? GetCompressBlockedReason(string? filePath)
+    {
+        if (!string.IsNullOrWhiteSpace(filePath))
+        {
+            if (string.Equals(_activeCompressionPath, filePath, StringComparison.OrdinalIgnoreCase))
+            {
+                return _isActiveCompressionAutomatic
+                    ? "Compresión automática en curso..."
+                    : "Este clip ya se está comprimiendo.";
+            }
+
+            if (string.Equals(_pendingAutoCompressPath, filePath, StringComparison.OrdinalIgnoreCase))
+            {
+                return "Compresión automática en curso...";
+            }
+        }
+
+        if (IsCompressingAny || !string.IsNullOrWhiteSpace(_pendingAutoCompressPath))
+        {
+            return "Ya hay una compresión en curso.";
+        }
+
+        return null;
+    }
+
+    private void SyncToastCompressState()
+    {
+        string? reason = GetCompressBlockedReason(_activeCompressionPath ?? _pendingAutoCompressPath);
+        _overlayToastService.UpdateActionBlockedState(OverlayToastIcon.Compress, reason is not null, reason);
+    }
+
+    private void OnCoordinatorClipSaved(object? sender, ClipSavedEventArgs saved)
+    {
+        if (ShouldAutoCompressSync(saved.DurationSeconds))
+        {
+            _pendingAutoCompressPath = saved.FilePath;
+        }
+
         _dispatcher.BeginInvoke(() =>
         {
             if (_disposed)
@@ -1742,9 +1943,90 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             RefreshClips();
             if (DiscordAutoCompress)
             {
-                _ = CompressPathAsync(outputPath, isAutomatic: true);
+                _ = TryAutoCompressClipAsync(saved.FilePath, saved.DurationSeconds);
+            }
+            else if (string.Equals(_pendingAutoCompressPath, saved.FilePath, StringComparison.OrdinalIgnoreCase))
+            {
+                _pendingAutoCompressPath = null;
+                SyncToastCompressState();
             }
         });
+    }
+
+    private async Task TryAutoCompressClipAsync(string outputPath, double? knownDurationSeconds)
+    {
+        if (_disposed || string.IsNullOrWhiteSpace(outputPath))
+        {
+            if (string.Equals(_pendingAutoCompressPath, outputPath, StringComparison.OrdinalIgnoreCase))
+            {
+                _pendingAutoCompressPath = null;
+                SyncToastCompressState();
+            }
+
+            return;
+        }
+
+        int maxDurationSec = DiscordAutoCompressMaxDurationSeconds;
+        if (maxDurationSec > 0)
+        {
+            double? durationSec = knownDurationSeconds is { } known && known > 0
+                ? known
+                : null;
+
+            if (!durationSec.HasValue)
+            {
+                string? ffmpegPath = DiscordCompressor.ResolveFfmpegPath(FfmpegPath);
+                if (!string.IsNullOrWhiteSpace(ffmpegPath))
+                {
+                    try
+                    {
+                        MediaProbeInfo probe = await _discordCompressor.ProbeAsync(ffmpegPath, outputPath);
+                        if (probe.DurationSeconds > 0)
+                        {
+                            durationSec = probe.DurationSeconds;
+                        }
+                    }
+                    catch
+                    {
+                        // Si no se puede consultar la duración, dejar que CompressAsync continúe y reporte cualquier error.
+                    }
+                }
+            }
+
+            if (_disposed)
+            {
+                return;
+            }
+
+            if (durationSec is { } actualSec && actualSec > maxDurationSec)
+            {
+                if (string.Equals(_pendingAutoCompressPath, outputPath, StringComparison.OrdinalIgnoreCase))
+                {
+                    _pendingAutoCompressPath = null;
+                    SyncToastCompressState();
+                }
+
+                SetBanner(
+                    $"Compresión automática omitida: el clip dura {FormatDurationShort(actualSec)} (límite: {FormatDurationShort(maxDurationSec)}).",
+                    isError: false);
+                return;
+            }
+        }
+
+        await CompressPathAsync(outputPath, isAutomatic: true);
+    }
+
+    private static string FormatDurationShort(double seconds)
+    {
+        var span = TimeSpan.FromSeconds(Math.Max(0, Math.Round(seconds)));
+        if (span.TotalHours >= 1)
+        {
+            return span.ToString(@"h\:mm\:ss");
+        }
+
+        return span.TotalSeconds >= 60
+            ? span.ToString(@"m\:ss")
+            : $"{(int)span.TotalSeconds} s";
     }
 
     private void OnNotificationRequested(object? sender, NotificationPayload payload)

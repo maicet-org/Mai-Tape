@@ -10,9 +10,9 @@ Grabador liviano de clips para Windows, pensado para guardar momentos rápidos y
   - **Ventana actual:** graba la ventana en foco y se detiene automáticamente si cambias de ventana, la minimizas o la cierras.
   - **Ventana específica:** al presionar el atajo se abre un selector rápido (con buscador en vivo y navegación por teclado) para elegir qué ventana capturar, incluso si queda tapada por otras.
 - **Audio del sistema y micrófono:** captura independiente con control de volumen (WASAPI) y reconexión automática si cambias o desconectas auriculares/micrófono.
-- **Compresión lista para Discord:** reduce clips por debajo del límite elegido (`10`, `20`, `25`, `50` o `100 MB`) usando FFmpeg y copia el archivo al portapapeles para pegarlo directo con `Ctrl+V`.
+- **Compresión de clips:** reduce el peso de cualquier video por debajo del tamaño objetivo elegido (`10`, `20`, `25`, `50`, `100 MB` o `1 GB`) usando FFmpeg, con compresión automática opcional, límite máximo de duración y copiado automático al portapapeles para pegarlo directo con `Ctrl+V`.
 - **Actualizaciones integradas:** comprueba nuevas versiones desde GitHub Releases y se actualiza desde dentro de la aplicación conservando tu configuración y clips.
-- **Interfaz discreta y silenciosa:** tema oscuro minimalista, avisos flotantes excluidos de la captura y silenciado automático de sonidos/avisos mientras hay una grabación en curso.
+- **Interfaz discreta y personalizable:** tema oscuro minimalista, estilos de sonido de notificación con vista previa, avisos flotantes excluidos de la captura con botones rápidos de ícono (*Comprimir*, *Copiar* y *Abrir ubicación*), y silenciado automático mientras hay una grabación en curso.
 
 ## Atajos predeterminados
 
@@ -30,8 +30,8 @@ Todos los atajos se pueden personalizar desde **Atajos y General**.
 1. Ve a la sección de **[Releases](https://github.com/maicet-org/Mai-Tape/releases)**.
 2. Descarga **`Mai-Tape-Setup-X.Y.Z.exe`** (versión autocontenida: **no** necesitas instalar .NET 10).
 3. Ejecuta el instalador (se instala por usuario, sin pedir permisos de administrador).
-   - Si tu equipo no tiene **FFmpeg**, el instalador te ofrecerá instalarlo y agregarlo al `PATH` del usuario para habilitar la compresión para Discord.
-   - También puedes instalar FFmpeg en cualquier momento desde **Calidad y Audio → Enviar por Discord → Instalar FFmpeg**.
+   - Si tu equipo no tiene **FFmpeg**, el instalador te ofrecerá instalarlo y agregarlo al `PATH` del usuario para habilitar la compresión de clips.
+   - También puedes instalar FFmpeg en cualquier momento desde **Calidad y Audio → Comprimir → Instalar FFmpeg**.
 
 ### Versión portable (alternativa)
 
@@ -47,7 +47,7 @@ También se publica **`Mai-Tape-X.Y.Z-win-x64.zip`**, que incluye la carpeta `ap
 
 - **Sistema operativo:** Windows 10 (2004 o superior) o Windows 11, 64 bits.
 - **Video:** tarjeta gráfica compatible con codificación H.264 por hardware (AMD / NVIDIA / Intel) o respaldo automático por CPU.
-- **Compresión para Discord (opcional):** FFmpeg (incluido como opción tanto en el instalador como dentro de la app).
+- **Compresión de clips (opcional):** FFmpeg (incluido como opción tanto en el instalador como dentro de la app).
 
 ## Dónde se guardan tus datos
 
@@ -64,7 +64,7 @@ Requisitos para desarrollo: **.NET 10 SDK** (Windows) y opcionalmente **Inno Set
 dotnet build Mai-Tape\Mai-Tape.csproj -c Release
 
 # Publicar paquete autocontenido + ZIP + SHA256SUMS.txt (+ instalador si Inno Setup 6 está instalado)
-.\scripts\publish.ps1 -Version "1.0.0"
+.\scripts\publish.ps1 -Version "1.1.0"
 ```
 
 ### Publicar una nueva versión en GitHub
@@ -72,8 +72,8 @@ dotnet build Mai-Tape\Mai-Tape.csproj -c Release
 El workflow [`.github/workflows/release.yml`](.github/workflows/release.yml) compila y publica automáticamente el instalador `.exe`, el `.zip` portable y `SHA256SUMS.txt` en GitHub Releases cada vez que subes un tag con formato `vX.Y.Z`:
 
 ```powershell
-git tag v1.0.0
-git push origin v1.0.0
+git tag v1.1.0
+git push origin v1.1.0
 ```
 
 ## Licencia

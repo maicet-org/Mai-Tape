@@ -1,5 +1,7 @@
+using System.Collections.Concurrent;
 using System.IO;
 using System.Media;
+using MaiTape.Core.Config;
 
 namespace MaiTape.Core.System;
 
@@ -18,39 +20,35 @@ public static class SoundFeedbackService
 {
     private const int SampleRate = 44100;
     private static readonly object PlaybackLock = new();
+    private static readonly ConcurrentDictionary<(SoundPack Pack, SoundCue Cue), byte[]> BufferCache = new();
 
-    private static readonly Dictionary<SoundCue, byte[]> CueBuffers = new()
-    {
-        [SoundCue.StartRecording] = BuildSequence(
-            (587.33, 65, 0.20),
-            (0, 14, 0),
-            (880.00, 90, 0.20)),
-        [SoundCue.StopRecording] = BuildSequence(
-            (783.99, 60, 0.18),
-            (0, 14, 0),
-            (523.25, 95, 0.18)),
-        [SoundCue.ClipSaved] = BuildSequence(
-            (659.25, 55, 0.18),
-            (0, 12, 0),
-            (880.00, 55, 0.19),
-            (0, 12, 0),
-            (1174.66, 100, 0.20)),
-        [SoundCue.ToggleOn] = BuildSequence((659.25, 65, 0.15)),
-        [SoundCue.ToggleOff] = BuildSequence((493.88, 65, 0.15)),
-        [SoundCue.Error] = BuildSequence(
-            (329.63, 60, 0.16),
-            (0, 18, 0),
-            (261.63, 80, 0.16))
-    };
+    private readonly record struct ToneSegment(double FrequencyHz, int DurationMs, double Amplitude);
 
-    public static void Play(SoundCue cue)
+    private readonly record struct SoundProfileSpec(
+        double Harmonic2,
+        double Harmonic3,
+        double FadeSeconds,
+        double DecayRate);
+
+    public static void Play(SoundCue cue, SoundPack pack = SoundPack.Classic)
     {
-        _ = PlayAsync(cue);
+        _ = PlayAsync(cue, pack);
     }
 
-    public static Task PlayAsync(SoundCue cue, int drainDelayMs = 0)
+    public static Task PlayAsync(SoundCue cue, SoundPack pack = SoundPack.Classic, int drainDelayMs = 0)
     {
-        if (cue == SoundCue.None || !CueBuffers.TryGetValue(cue, out byte[]? wavBytes))
+        if (cue == SoundCue.None)
+        {
+            return Task.CompletedTask;
+        }
+
+        if (!Enum.IsDefined(pack))
+        {
+            pack = SoundPack.Classic;
+        }
+
+        byte[]? wavBytes = BufferCache.GetOrAdd((pack, cue), static key => SynthesizeCue(key.Pack, key.Cue));
+        if (wavBytes is null || wavBytes.Length == 0)
         {
             return Task.CompletedTask;
         }
@@ -77,12 +75,67 @@ public static class SoundFeedbackService
         });
     }
 
-    private static byte[] BuildSequence(params (double FrequencyHz, int DurationMs, double Amplitude)[] segments)
+    private static byte[] SynthesizeCue(SoundPack pack, SoundCue cue)
     {
-        int totalSamples = 0;
-        foreach ((_, int durationMs, _) in segments)
+        SoundProfileSpec spec = pack switch
         {
-            totalSamples += (int)(SampleRate * (durationMs / 1000.0));
+            SoundPack.Soft => new SoundProfileSpec(Harmonic2: 0.12, Harmonic3: 0.0, FadeSeconds: 0.018, DecayRate: 2.2),
+            SoundPack.Minimal => new SoundProfileSpec(Harmonic2: 0.0, Harmonic3: 0.0, FadeSeconds: 0.006, DecayRate: 0.0),
+            SoundPack.Crystal => new SoundProfileSpec(Harmonic2: 0.18, Harmonic3: 0.06, FadeSeconds: 0.008, DecayRate: 4.0),
+            _ => new SoundProfileSpec(Harmonic2: 0.0, Harmonic3: 0.0, FadeSeconds: 0.012, DecayRate: 0.0)
+        };
+
+        ToneSegment[] segments = (pack, cue) switch
+        {
+            // Clásico (idéntico a v1.0.0)
+            (SoundPack.Classic, SoundCue.StartRecording) => [new(587.33, 65, 0.20), new(0, 14, 0), new(880.00, 90, 0.20)],
+            (SoundPack.Classic, SoundCue.StopRecording) => [new(783.99, 60, 0.18), new(0, 14, 0), new(523.25, 95, 0.18)],
+            (SoundPack.Classic, SoundCue.ClipSaved) => [new(659.25, 55, 0.18), new(0, 12, 0), new(880.00, 55, 0.19), new(0, 12, 0), new(1174.66, 100, 0.20)],
+            (SoundPack.Classic, SoundCue.ToggleOn) => [new(659.25, 65, 0.15)],
+            (SoundPack.Classic, SoundCue.ToggleOff) => [new(493.88, 65, 0.15)],
+            (SoundPack.Classic, SoundCue.Error) => [new(329.63, 60, 0.16), new(0, 18, 0), new(261.63, 80, 0.16)],
+
+            // Suave (timbre cálido más grave)
+            (SoundPack.Soft, SoundCue.StartRecording) => [new(261.63, 80, 0.16), new(0, 14, 0), new(392.00, 115, 0.17)],
+            (SoundPack.Soft, SoundCue.StopRecording) => [new(392.00, 75, 0.16), new(0, 14, 0), new(261.63, 120, 0.16)],
+            (SoundPack.Soft, SoundCue.ClipSaved) => [new(261.63, 65, 0.15), new(0, 12, 0), new(329.63, 65, 0.16), new(0, 12, 0), new(392.00, 125, 0.17)],
+            (SoundPack.Soft, SoundCue.ToggleOn) => [new(329.63, 80, 0.14)],
+            (SoundPack.Soft, SoundCue.ToggleOff) => [new(261.63, 80, 0.14)],
+            (SoundPack.Soft, SoundCue.Error) => [new(220.00, 75, 0.15), new(0, 18, 0), new(174.61, 110, 0.15)],
+
+            // Minimal (pulsos breves y discretos)
+            (SoundPack.Minimal, SoundCue.StartRecording) => [new(740.00, 32, 0.14), new(0, 16, 0), new(987.77, 40, 0.15)],
+            (SoundPack.Minimal, SoundCue.StopRecording) => [new(880.00, 32, 0.14), new(0, 16, 0), new(622.25, 42, 0.14)],
+            (SoundPack.Minimal, SoundCue.ClipSaved) => [new(987.77, 30, 0.14), new(0, 14, 0), new(1318.51, 48, 0.15)],
+            (SoundPack.Minimal, SoundCue.ToggleOn) => [new(880.00, 30, 0.13)],
+            (SoundPack.Minimal, SoundCue.ToggleOff) => [new(587.33, 30, 0.13)],
+            (SoundPack.Minimal, SoundCue.Error) => [new(349.23, 40, 0.14), new(0, 18, 0), new(293.66, 48, 0.14)],
+
+            // Cristal (timbre agudo tipo campana ligera)
+            (SoundPack.Crystal, SoundCue.StartRecording) => [new(1046.50, 55, 0.14), new(0, 10, 0), new(1567.98, 110, 0.15)],
+            (SoundPack.Crystal, SoundCue.StopRecording) => [new(1318.51, 55, 0.14), new(0, 10, 0), new(880.00, 115, 0.14)],
+            (SoundPack.Crystal, SoundCue.ClipSaved) => [new(1046.50, 48, 0.14), new(0, 10, 0), new(1318.51, 48, 0.15), new(0, 10, 0), new(2093.00, 130, 0.15)],
+            (SoundPack.Crystal, SoundCue.ToggleOn) => [new(1318.51, 75, 0.13)],
+            (SoundPack.Crystal, SoundCue.ToggleOff) => [new(987.77, 75, 0.13)],
+            (SoundPack.Crystal, SoundCue.Error) => [new(523.25, 55, 0.14), new(0, 16, 0), new(392.00, 95, 0.14)],
+
+            _ => []
+        };
+
+        return BuildSequence(spec, segments);
+    }
+
+    private static byte[] BuildSequence(SoundProfileSpec spec, params ToneSegment[] segments)
+    {
+        if (segments.Length == 0)
+        {
+            return [];
+        }
+
+        int totalSamples = 0;
+        foreach (ToneSegment seg in segments)
+        {
+            totalSamples += (int)(SampleRate * (seg.DurationMs / 1000.0));
         }
 
         int dataSize = totalSamples * sizeof(short);
@@ -104,16 +157,18 @@ public static class SoundFeedbackService
         writer.Write("data"u8);
         writer.Write(dataSize);
 
-        foreach ((double freq, int durationMs, double amplitude) in segments)
+        double harmonicNorm = 1.0 + spec.Harmonic2 + spec.Harmonic3;
+
+        foreach (ToneSegment seg in segments)
         {
-            int count = (int)(SampleRate * (durationMs / 1000.0));
+            int count = (int)(SampleRate * (seg.DurationMs / 1000.0));
             if (count <= 0) continue;
 
-            int fadeSamples = Math.Min(count / 3, (int)(SampleRate * 0.012));
+            int fadeSamples = Math.Min(count / 3, (int)(SampleRate * spec.FadeSeconds));
 
             for (int i = 0; i < count; i++)
             {
-                if (freq <= 0 || amplitude <= 0)
+                if (seg.FrequencyHz <= 0 || seg.Amplitude <= 0)
                 {
                     writer.Write((short)0);
                     continue;
@@ -134,7 +189,25 @@ public static class SoundFeedbackService
                     }
                 }
 
-                double sample = Math.Sin(2.0 * Math.PI * freq * i / SampleRate) * amplitude * env;
+                if (spec.DecayRate > 0.0)
+                {
+                    double progress = (double)i / count;
+                    env *= Math.Exp(-spec.DecayRate * progress);
+                }
+
+                double phase = 2.0 * Math.PI * seg.FrequencyHz * i / SampleRate;
+                double wave = Math.Sin(phase);
+                if (spec.Harmonic2 > 0.0)
+                {
+                    wave += spec.Harmonic2 * Math.Sin(2.0 * phase);
+                }
+
+                if (spec.Harmonic3 > 0.0)
+                {
+                    wave += spec.Harmonic3 * Math.Sin(3.0 * phase);
+                }
+
+                double sample = (wave / harmonicNorm) * seg.Amplitude * env;
                 short pcm = (short)Math.Clamp(sample * short.MaxValue, short.MinValue, short.MaxValue);
                 writer.Write(pcm);
             }

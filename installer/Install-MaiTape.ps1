@@ -59,7 +59,7 @@ function Read-YesNo([string]$prompt, [bool]$defaultYes) {
 }
 
 Write-Host "========================================" -ForegroundColor DarkCyan
-Write-Host "       Instalador de Mai-Tape v1.0.0    " -ForegroundColor White
+Write-Host "       Instalador de Mai-Tape v1.1.0    " -ForegroundColor White
 Write-Host "========================================" -ForegroundColor DarkCyan
 Write-Host ""
 
@@ -138,7 +138,7 @@ $uninstallKey = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Mai-T
 New-Item -Path $uninstallKey -Force | Out-Null
 $uninstallCmd = "powershell.exe -NoProfile -ExecutionPolicy Bypass -File `"$(Join-Path $InstallDir 'Uninstall-MaiTape.ps1')`""
 Set-ItemProperty -Path $uninstallKey -Name "DisplayName" -Value "Mai-Tape" -Type String
-Set-ItemProperty -Path $uninstallKey -Name "DisplayVersion" -Value "1.0.0" -Type String
+Set-ItemProperty -Path $uninstallKey -Name "DisplayVersion" -Value "1.1.0" -Type String
 Set-ItemProperty -Path $uninstallKey -Name "Publisher" -Value "Mai-Tape" -Type String
 Set-ItemProperty -Path $uninstallKey -Name "InstallLocation" -Value $InstallDir -Type String
 Set-ItemProperty -Path $uninstallKey -Name "DisplayIcon" -Value $installedExe -Type String
@@ -154,7 +154,7 @@ if ($hasFfmpeg) {
 elseif (-not $SkipFfmpeg) {
     if (-not $Silent -and -not $InstallFfmpeg.IsPresent) {
         Write-Host ""
-        Write-Host "FFmpeg no está instalado en este equipo. Es necesario para comprimir clips para Discord." -ForegroundColor Yellow
+        Write-Host "FFmpeg no está instalado en este equipo. Es necesario para comprimir clips." -ForegroundColor Yellow
         $shouldInstallFfmpeg = Read-YesNo "¿Deseas instalar FFmpeg y agregarlo al PATH del usuario ahora?" $true
     }
 
