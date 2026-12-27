@@ -75,3 +75,7 @@ El workflow [`.github/workflows/release.yml`](.github/workflows/release.yml) com
 git tag v1.0.0
 git push origin v1.0.0
 ```
+
+## Licencia
+
+Este proyecto se distribuye bajo la licencia **GNU General Public License v3.0 (GPLv3)**. Consulta el archivo [LICENSE](LICENSE) para más detalles.
