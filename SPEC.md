@@ -129,6 +129,7 @@ Aplicación de escritorio para Windows (Windows 10 2004+ como objetivo principal
 - **Ícono de la aplicación:** Evitar bordes o contornos grises claros alrededor del ícono principal para mantener armonía visual en la barra de tareas de Windows.
 - **Indicador de grabación en vivo (Fase 7):** Debe mostrarse **exclusivamente** al grabar una ventana (`RecordingActiveWindow` o `RecordingSelectedWindow`) y ocultarse siempre en `RecordingFullscreen` para no aparecer dentro del video grabado.
 - **Capturas externas (Lightshot / Print Screen):** `ActiveWindowTracker` no consulta íconos entre procesos y `MainWindow` usa `WM_GETMINMAXINFO` + `GlassFrameThickness="0"`. Si Windows tiene activado *"Usar el botón Imprimir pantalla para abrir el recorte de pantalla"* o el IDE lanza el proceso elevado, eso puede interferir con el atajo de Lightshot mientras la ventana está enfocada.
+- **Notas de lanzamiento (`RELEASE_NOTES.md`):** Antes de cerrar cada nueva fase/versión, redactar las notas curadas en `RELEASE_NOTES.md` (en español neutro), ya que `.github/workflows/release.yml` las lee automáticamente mediante `body_path: RELEASE_NOTES.md` (`generate_release_notes: false`) y valida que el archivo exista y no esté vacío.
 
 ### Punto exacto de integración — Fase 7 (`v1.2.0`)
 - **Overlay interactivo transparente estilo Xbox Game Bar:**

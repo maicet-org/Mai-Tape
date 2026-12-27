@@ -64,6 +64,9 @@ jobs:
       - name: Verificar artefactos generados
         shell: pwsh
         run: |
+          if (-not (Test-Path "RELEASE_NOTES.md") -or [string]::IsNullOrWhiteSpace((Get-Content "RELEASE_NOTES.md" -Raw))) {
+            throw "Falta RELEASE_NOTES.md o está vacío."
+          }
           Get-ChildItem dist | Select-Object Name, Length | Format-Table -AutoSize
           $setup = "dist\Mai-Tape-Setup-${{ steps.version.outputs.value }}.exe"
           if (-not (Test-Path $setup)) {
@@ -75,7 +78,8 @@ jobs:
         with:
           tag_name: v${{ steps.version.outputs.value }}
           name: Mai-Tape v${{ steps.version.outputs.value }}
-          generate_release_notes: true
+          body_path: RELEASE_NOTES.md
+          generate_release_notes: false
           files: |
             dist/Mai-Tape-Setup-${{ steps.version.outputs.value }}.exe
             dist/Mai-Tape-${{ steps.version.outputs.value }}-win-x64.zip
