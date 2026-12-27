@@ -17,3 +17,6 @@ dist/
 *.bak
 Thumbs.db
 Desktop.ini
+
+# Documentación local de desarrollo
+SPEC.md
