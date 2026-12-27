@@ -1,0 +1,1223 @@
+﻿<Window x:Class="MaiTape.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:MaiTape.UI.Controls"
+        xmlns:converters="clr-namespace:MaiTape.UI.Converters"
+        Title="Mai-Tape"
+        Icon="pack://application:,,,/Assets/MaiTape.ico"
+        Width="960"
+        Height="640"
+        MinWidth="820"
+        MinHeight="540"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BgCanvasBrush}"
+        Foreground="{StaticResource TextPrimaryBrush}">
+
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="38"
+                      CornerRadius="0"
+                      GlassFrameThickness="0"
+                      ResizeBorderThickness="6"
+                      UseAeroCaptionButtons="False" />
+    </WindowChrome.WindowChrome>
+
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+        <converters:InverseBoolToVisibilityConverter x:Key="InvBoolToVis" />
+        <converters:IntEqualsConverter x:Key="IntEquals" />
+        <converters:IntToVisibilityConverter x:Key="IntToVis" />
+    </Window.Resources>
+
+    <Border x:Name="RootBorder"
+            BorderBrush="{StaticResource BorderSubtleBrush}"
+            BorderThickness="1"
+            Background="{StaticResource BgCanvasBrush}">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="210" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Barra lateral -->
+            <Border Grid.Column="0"
+                    Background="{StaticResource BgSidebarBrush}"
+                    BorderBrush="{StaticResource BorderSubtleBrush}"
+                    BorderThickness="0,0,1,0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="52" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Marca -->
+                    <StackPanel Grid.Row="0"
+                                Orientation="Horizontal"
+                                VerticalAlignment="Center"
+                                Margin="16,4,16,0">
+                        <Border Width="24"
+                                Height="24"
+                                CornerRadius="6"
+                                Background="#191E28"
+                                BorderBrush="{StaticResource BorderStrongBrush}"
+                                BorderThickness="1">
+                            <Path Data="M 6,9 A 2.5,2.5 0 1 1 6,14 A 2.5,2.5 0 1 1 6,9 M 13,9 A 2.5,2.5 0 1 1 13,14 A 2.5,2.5 0 1 1 13,9 M 8.5,14 L 15.5,14"
+                                  Stroke="{StaticResource TextPrimaryBrush}"
+                                  StrokeThickness="1.3"
+                                  HorizontalAlignment="Center"
+                                  VerticalAlignment="Center" />
+                        </Border>
+                        <TextBlock Text="Mai-Tape"
+                                   FontSize="14.5"
+                                   FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextPrimaryBrush}"
+                                   VerticalAlignment="Center"
+                                   Margin="10,0,0,0" />
+                        <TextBlock Text="{Binding AppVersionText}"
+                                   FontSize="10.5"
+                                   Foreground="{StaticResource TextMutedBrush}"
+                                   VerticalAlignment="Center"
+                                   Margin="6,2,0,0" />
+                    </StackPanel>
+
+                    <!-- Navegación -->
+                    <StackPanel Grid.Row="1" Margin="10,12,10,0">
+                        <RadioButton Content="Grabación"
+                                     GroupName="Nav"
+                                     Style="{StaticResource NavRadioButtonStyle}"
+                                     IsChecked="{Binding SelectedSectionIndex, Converter={StaticResource IntEquals}, ConverterParameter=0}" />
+                        <RadioButton Content="Clips"
+                                     GroupName="Nav"
+                                     Style="{StaticResource NavRadioButtonStyle}"
+                                     IsChecked="{Binding SelectedSectionIndex, Converter={StaticResource IntEquals}, ConverterParameter=1}" />
+                        <RadioButton Content="Calidad y Audio"
+                                     GroupName="Nav"
+                                     Style="{StaticResource NavRadioButtonStyle}"
+                                     IsChecked="{Binding SelectedSectionIndex, Converter={StaticResource IntEquals}, ConverterParameter=2}" />
+                        <RadioButton Content="Atajos y General"
+                                     GroupName="Nav"
+                                     Style="{StaticResource NavRadioButtonStyle}"
+                                     IsChecked="{Binding SelectedSectionIndex, Converter={StaticResource IntEquals}, ConverterParameter=3}" />
+                    </StackPanel>
+
+                    <!-- Estado inferior en vivo -->
+                    <StackPanel Grid.Row="2" Margin="12,0,12,14">
+                        <!-- Aviso discreto de actualización disponible -->
+                        <Border Margin="0,0,0,8"
+                                Padding="10,9"
+                                CornerRadius="7"
+                                Background="{StaticResource AccentFocusSoftBrush}"
+                                BorderBrush="{StaticResource AccentFocusBrush}"
+                                BorderThickness="1"
+                                Visibility="{Binding HasAvailableUpdate, Converter={StaticResource BoolToVis}}">
+                            <StackPanel>
+                                <TextBlock Text="Actualización disponible"
+                                           FontSize="11.5"
+                                           FontWeight="SemiBold"
+                                           Foreground="{StaticResource TextPrimaryBrush}" />
+                                <TextBlock Text="{Binding AvailableUpdateVersionText}"
+                                           FontSize="11"
+                                           Foreground="{StaticResource TextSecondaryBrush}"
+                                           Margin="0,1,0,8" />
+                                <Button Content="Actualizar"
+                                        Style="{StaticResource PrimaryButtonStyle}"
+                                        Command="{Binding InstallUpdateCommand}"
+                                        Padding="10,5"
+                                        FontSize="11.5"
+                                        HorizontalAlignment="Stretch" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Padding="10,9"
+                                CornerRadius="7"
+                                Background="{StaticResource BgInputBrush}"
+                                BorderBrush="{StaticResource BorderSubtleBrush}"
+                                BorderThickness="1">
+                            <StackPanel>
+                                <TextBlock Text="VENTANA EN FOCO"
+                                           FontSize="10"
+                                           FontWeight="SemiBold"
+                                           Foreground="{StaticResource TextMutedBrush}" />
+                                <TextBlock Text="{Binding ForegroundWindowLabel}"
+                                           FontSize="11.5"
+                                           Foreground="{StaticResource TextSecondaryBrush}"
+                                           TextTrimming="CharacterEllipsis"
+                                           Margin="0,3,0,0"
+                                           ToolTip="{Binding ForegroundWindowLabel}" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Contenido principal -->
+            <Grid Grid.Column="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="38" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <!-- Barra de título personalizada -->
+                <Grid Grid.Row="0" Background="Transparent">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top">
+                        <Button Style="{StaticResource WindowCaptionButtonStyle}"
+                                Click="OnMinimizeClick"
+                                ToolTip="Minimizar">
+                            <Path Data="M 0,4 L 10,4" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.2" />
+                        </Button>
+                        <Button Style="{StaticResource WindowCaptionButtonStyle}"
+                                Click="OnMaximizeRestoreClick"
+                                ToolTip="Maximizar / Restaurar">
+                            <Rectangle Width="9" Height="9" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.2" />
+                        </Button>
+                        <Button Style="{StaticResource WindowCloseButtonStyle}"
+                                Click="OnCloseClick"
+                                ToolTip="Cerrar / Minimizar a la bandeja">
+                            <Path Data="M 0,0 L 9,9 M 9,0 L 0,9" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.2" />
+                        </Button>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Cuerpo scrollable -->
+                <ScrollViewer Grid.Row="1"
+                              VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled"
+                              Padding="28,8,28,26">
+                    <StackPanel MaxWidth="740">
+
+                        <!-- Banner de feedback -->
+                        <Border Margin="0,0,0,16"
+                                Padding="12,9"
+                                CornerRadius="7"
+                                Background="{StaticResource BgSurfaceBrush}"
+                                BorderBrush="{StaticResource BorderStrongBrush}"
+                                BorderThickness="1"
+                                Visibility="{Binding HasStatusBanner, Converter={StaticResource BoolToVis}}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{Binding StatusBannerMessage}"
+                                           FontSize="12.5"
+                                           Foreground="{StaticResource TextPrimaryBrush}"
+                                           TextWrapping="Wrap"
+                                           VerticalAlignment="Center" />
+                                <Button Grid.Column="1"
+                                        Content="×"
+                                        Style="{StaticResource GhostButtonStyle}"
+                                        Command="{Binding DismissBannerCommand}"
+                                        Margin="10,0,0,0"
+                                        Padding="6,2" />
+                            </Grid>
+                        </Border>
+
+                        <!-- SECCIÓN 0: GRABACIÓN -->
+                        <StackPanel Visibility="{Binding SelectedSectionIndex, Converter={StaticResource IntToVis}, ConverterParameter=0}">
+                            <Grid Margin="0,0,0,16">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="Grabación" Style="{StaticResource SectionTitleStyle}" />
+                                    <TextBlock Text="Captura clips instantáneos, pantalla completa o una ventana específica."
+                                               Style="{StaticResource SectionSubtitleStyle}" />
+                                </StackPanel>
+                                <Border Grid.Column="1"
+                                        Style="{StaticResource BadgeBorderStyle}"
+                                        VerticalAlignment="Center"
+                                        Visibility="{Binding IsPhase1Stub, Converter={StaticResource BoolToVis}}"
+                                        ToolTip="La captura real de video se conecta en la Fase 2.">
+                                    <TextBlock Text="Modo prueba (Fase 1)"
+                                               FontSize="11"
+                                               Foreground="{StaticResource TextSecondaryBrush}" />
+                                </Border>
+                            </Grid>
+
+                            <!-- Tarjeta de estado en vivo -->
+                            <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,14">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Ellipse Width="9" Height="9" Margin="0,0,10,0">
+                                            <Ellipse.Style>
+                                                <Style TargetType="Ellipse">
+                                                    <Setter Property="Fill" Value="{StaticResource StatusIdleBrush}" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsReplayArmed}" Value="True">
+                                                            <Setter Property="Fill" Value="{StaticResource StatusArmedBrush}" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding IsRecording}" Value="True">
+                                                            <Setter Property="Fill" Value="{StaticResource StatusRecordingBrush}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Ellipse.Style>
+                                        </Ellipse>
+
+                                        <StackPanel>
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="{Binding StatusBadgeText}"
+                                                           FontSize="11"
+                                                           FontWeight="SemiBold"
+                                                           Foreground="{StaticResource TextSecondaryBrush}" />
+                                                <TextBlock Text=" · "
+                                                           FontSize="11"
+                                                           Foreground="{StaticResource TextMutedBrush}"
+                                                           Visibility="{Binding IsRecording, Converter={StaticResource BoolToVis}}" />
+                                                <TextBlock Text="{Binding ElapsedText}"
+                                                           FontSize="11"
+                                                           FontWeight="SemiBold"
+                                                           Foreground="{StaticResource StatusRecordingBrush}"
+                                                           Visibility="{Binding IsRecording, Converter={StaticResource BoolToVis}}" />
+                                            </StackPanel>
+                                            <TextBlock Text="{Binding ActiveTargetLabel}"
+                                                       FontSize="13.5"
+                                                       FontWeight="Medium"
+                                                       Foreground="{StaticResource TextPrimaryBrush}"
+                                                       Margin="0,2,0,0" />
+                                        </StackPanel>
+                                    </StackPanel>
+
+                                    <Button Grid.Column="1"
+                                            Content="Detener grabación"
+                                            Style="{StaticResource DangerButtonStyle}"
+                                            Command="{Binding StopRecordingCommand}"
+                                            Visibility="{Binding IsRecording, Converter={StaticResource BoolToVis}}" />
+                                </Grid>
+                            </Border>
+
+                            <!-- Clip instantáneo -->
+                            <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,14">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <StackPanel>
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="Clip instantáneo" Style="{StaticResource CardTitleStyle}" />
+                                            <Border Style="{StaticResource BadgeBorderStyle}" Margin="10,0,0,0">
+                                                <TextBlock Text="{Binding SaveReplayBadgeText}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" />
+                                            </Border>
+                                        </StackPanel>
+                                        <TextBlock Margin="0,4,16,0" Style="{StaticResource FieldHintStyle}">
+                                            <Run Text="Guarda los últimos " />
+                                            <Run Text="{Binding ReplayDurationDisplay, Mode=OneWay}" Foreground="{StaticResource TextSecondaryBrush}" />
+                                            <Run Text=" cuando presionas el atajo (usa " />
+                                            <Run Text="{Binding ReplayMemoryEstimateText, Mode=OneWay}" Foreground="{StaticResource TextSecondaryBrush}" />
+                                            <Run Text=")." />
+                                        </TextBlock>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Button Content="Guardar clip"
+                                                Style="{StaticResource SecondaryButtonStyle}"
+                                                Command="{Binding SaveReplayCommand}"
+                                                Margin="0,0,12,0" />
+                                        <CheckBox Style="{StaticResource SwitchToggleStyle}"
+                                                  IsChecked="{Binding IsReplayArmed, Mode=OneWay}"
+                                                  Command="{Binding ToggleReplayCommand}" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+
+                            <!-- Pantalla completa y Ventana actual -->
+                            <Grid Margin="0,0,0,14">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="14" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <Border Grid.Column="0" Style="{StaticResource CardBorderStyle}">
+                                    <StackPanel>
+                                        <Grid>
+                                            <TextBlock Text="Pantalla completa" Style="{StaticResource CardTitleStyle}" />
+                                            <Border Style="{StaticResource BadgeBorderStyle}" HorizontalAlignment="Right">
+                                                <TextBlock Text="{Binding FullscreenBadgeText}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" />
+                                            </Border>
+                                        </Grid>
+                                        <TextBlock Text="Monitor de captura" Style="{StaticResource FieldHintStyle}" Margin="0,8,0,6" />
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <ComboBox Style="{StaticResource ModernComboBoxStyle}"
+                                                      ItemsSource="{Binding Monitors}"
+                                                      SelectedItem="{Binding SelectedMonitor}"
+                                                      DisplayMemberPath="DisplayName" />
+                                            <Button Grid.Column="1"
+                                                    Content="↻"
+                                                    Style="{StaticResource SecondaryButtonStyle}"
+                                                    Command="{Binding RefreshMonitorsCommand}"
+                                                    Margin="8,0,0,0"
+                                                    Padding="10,5"
+                                                    ToolTip="Actualizar monitores" />
+                                        </Grid>
+                                        <Button Content="{Binding FullscreenButtonText}"
+                                                Style="{StaticResource PrimaryButtonStyle}"
+                                                Command="{Binding ToggleFullscreenCommand}"
+                                                HorizontalAlignment="Stretch"
+                                                Margin="0,14,0,0" />
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Grid.Column="2" Style="{StaticResource CardBorderStyle}">
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="*" />
+                                            <RowDefinition Height="Auto" />
+                                        </Grid.RowDefinitions>
+
+                                        <Grid Grid.Row="0">
+                                            <TextBlock Text="Ventana actual" Style="{StaticResource CardTitleStyle}" />
+                                            <Border Style="{StaticResource BadgeBorderStyle}" HorizontalAlignment="Right">
+                                                <TextBlock Text="{Binding ActiveWindowBadgeText}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" />
+                                            </Border>
+                                        </Grid>
+
+                                        <StackPanel Grid.Row="1" Margin="0,10,0,0">
+                                            <TextBlock Text="Graba la ventana en foco al presionar el atajo y se detiene automáticamente si cambias de ventana o la cierras."
+                                                       Style="{StaticResource FieldHintStyle}" />
+                                            <TextBlock Text="{Binding ForegroundWindowLabel}"
+                                                       FontSize="12"
+                                                       Foreground="{StaticResource TextSecondaryBrush}"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       Margin="0,8,0,0" />
+                                        </StackPanel>
+
+                                        <Button Grid.Row="2"
+                                                Content="{Binding ActiveWindowButtonText}"
+                                                Style="{StaticResource SecondaryButtonStyle}"
+                                                Command="{Binding ToggleActiveWindowCommand}"
+                                                HorizontalAlignment="Stretch"
+                                                Margin="0,14,0,0" />
+                                    </Grid>
+                                </Border>
+                            </Grid>
+
+                            <!-- Ventana seleccionada -->
+                            <Border Style="{StaticResource CardBorderStyle}">
+                                <StackPanel>
+                                    <Grid Margin="0,0,0,10">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <TextBlock Text="Ventana específica" Style="{StaticResource CardTitleStyle}" />
+                                            <Border Style="{StaticResource BadgeBorderStyle}" Margin="10,0,0,0">
+                                                <TextBlock Text="{Binding SelectedWindowBadgeText}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" />
+                                            </Border>
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                            <Button Content="Actualizar lista"
+                                                    Style="{StaticResource SecondaryButtonStyle}"
+                                                    Command="{Binding RefreshWindowsCommand}"
+                                                    Margin="0,0,8,0" />
+                                            <Button Content="{Binding SelectedWindowButtonText}"
+                                                    Style="{StaticResource PrimaryButtonStyle}"
+                                                    Command="{Binding ToggleSelectedWindowCommand}" />
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <TextBlock Text="Captura únicamente la ventana elegida aunque quede tapada por otras aplicaciones."
+                                               Style="{StaticResource FieldHintStyle}"
+                                               Margin="0,0,0,10" />
+
+                                    <ListBox ItemsSource="{Binding OpenWindows}"
+                                             SelectedItem="{Binding SelectedWindow}"
+                                             MaxHeight="220"
+                                             Background="{StaticResource BgInputBrush}"
+                                             BorderBrush="{StaticResource BorderSubtleBrush}"
+                                             BorderThickness="1"
+                                             ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                        <ListBox.ItemContainerStyle>
+                                            <Style TargetType="ListBoxItem">
+                                                <Setter Property="Padding" Value="10,8" />
+                                                <Setter Property="Margin" Value="2" />
+                                                <Setter Property="Cursor" Value="Hand" />
+                                                <Setter Property="Background" Value="Transparent" />
+                                                <Setter Property="Template">
+                                                    <Setter.Value>
+                                                        <ControlTemplate TargetType="ListBoxItem">
+                                                            <Border x:Name="RowBorder"
+                                                                    Background="{TemplateBinding Background}"
+                                                                    BorderBrush="Transparent"
+                                                                    BorderThickness="1"
+                                                                    CornerRadius="6"
+                                                                    Padding="{TemplateBinding Padding}">
+                                                                <ContentPresenter />
+                                                            </Border>
+                                                            <ControlTemplate.Triggers>
+                                                                <Trigger Property="IsMouseOver" Value="True">
+                                                                    <Setter TargetName="RowBorder" Property="Background" Value="{StaticResource BgSurfaceHoverBrush}" />
+                                                                </Trigger>
+                                                                <Trigger Property="IsSelected" Value="True">
+                                                                    <Setter TargetName="RowBorder" Property="Background" Value="{StaticResource AccentFocusSoftBrush}" />
+                                                                    <Setter TargetName="RowBorder" Property="BorderBrush" Value="{StaticResource AccentFocusBrush}" />
+                                                                </Trigger>
+                                                            </ControlTemplate.Triggers>
+                                                        </ControlTemplate>
+                                                    </Setter.Value>
+                                                </Setter>
+                                            </Style>
+                                        </ListBox.ItemContainerStyle>
+                                        <ListBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="24" />
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <Image Source="{Binding Icon}"
+                                                           Width="16"
+                                                           Height="16"
+                                                           VerticalAlignment="Center"
+                                                           HorizontalAlignment="Left" />
+                                                    <TextBlock Grid.Column="1"
+                                                               Text="{Binding Title}"
+                                                               FontSize="12.5"
+                                                               FontWeight="Medium"
+                                                               Foreground="{StaticResource TextPrimaryBrush}"
+                                                               TextTrimming="CharacterEllipsis"
+                                                               VerticalAlignment="Center" />
+                                                    <TextBlock Grid.Column="2"
+                                                               Text="{Binding Subtitle}"
+                                                               FontSize="11.5"
+                                                               Foreground="{StaticResource TextMutedBrush}"
+                                                               Margin="12,0,0,0"
+                                                               VerticalAlignment="Center" />
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ListBox.ItemTemplate>
+                                    </ListBox>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- SECCIÓN 1: CLIPS -->
+                        <StackPanel Visibility="{Binding SelectedSectionIndex, Converter={StaticResource IntToVis}, ConverterParameter=1}">
+                            <Grid Margin="0,0,0,16">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="Clips recientes" Style="{StaticResource SectionTitleStyle}" />
+                                    <TextBlock Text="{Binding OutputDirectory}"
+                                               Style="{StaticResource SectionSubtitleStyle}"
+                                               TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Button Content="Actualizar"
+                                            Style="{StaticResource SecondaryButtonStyle}"
+                                            Command="{Binding RefreshClipsCommand}"
+                                            Margin="0,0,8,0" />
+                                    <Button Content="Abrir carpeta"
+                                            Style="{StaticResource PrimaryButtonStyle}"
+                                            Command="{Binding OpenClipsFolderCommand}" />
+                                </StackPanel>
+                            </Grid>
+
+                            <Border Style="{StaticResource CardBorderStyle}"
+                                    Padding="28"
+                                    Visibility="{Binding HasNoClips, Converter={StaticResource BoolToVis}}">
+                                <StackPanel HorizontalAlignment="Center">
+                                    <TextBlock Text="Todavía no hay clips en la carpeta"
+                                               FontSize="14"
+                                               FontWeight="SemiBold"
+                                               Foreground="{StaticResource TextPrimaryBrush}"
+                                               HorizontalAlignment="Center" />
+                                    <TextBlock Text="Los archivos .mp4 o .mkv guardados en tu carpeta de salida aparecerán aquí para abrirlos o copiarlos rápido."
+                                               Style="{StaticResource FieldHintStyle}"
+                                               TextAlignment="Center"
+                                               MaxWidth="420"
+                                               Margin="0,6,0,0" />
+                                </StackPanel>
+                            </Border>
+
+                            <ItemsControl ItemsSource="{Binding Clips}"
+                                          Visibility="{Binding HasClips, Converter={StaticResource BoolToVis}}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Style="{StaticResource CardBorderStyle}" Padding="14,11" Margin="0,0,0,8">
+                                            <StackPanel>
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+
+                                                    <StackPanel VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding FileName}"
+                                                                   FontSize="13"
+                                                                   FontWeight="Medium"
+                                                                   Foreground="{StaticResource TextPrimaryBrush}"
+                                                                   TextTrimming="CharacterEllipsis" />
+                                                        <TextBlock FontSize="11.5" Foreground="{StaticResource TextMutedBrush}" Margin="0,2,0,0">
+                                                            <Run Text="{Binding SizeDisplay, Mode=OneWay}" />
+                                                            <Run Text=" · " />
+                                                            <Run Text="{Binding DateDisplay, Mode=OneWay}" />
+                                                        </TextBlock>
+                                                    </StackPanel>
+
+                                                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                                        <Button Content="Abrir"
+                                                                Style="{StaticResource SecondaryButtonStyle}"
+                                                                Command="{Binding DataContext.OpenClipCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                CommandParameter="{Binding}"
+                                                                Margin="0,0,6,0" />
+                                                        <Button Content="Copiar"
+                                                                Style="{StaticResource SecondaryButtonStyle}"
+                                                                Command="{Binding DataContext.CopyClipCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                CommandParameter="{Binding}"
+                                                                Margin="0,0,6,0" />
+                                                        <Button Content="Discord"
+                                                                Style="{StaticResource SecondaryButtonStyle}"
+                                                                Command="{Binding DataContext.CompressClipForDiscordCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                CommandParameter="{Binding}"
+                                                                ToolTip="{Binding DataContext.DiscordCompressToolTip, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                Visibility="{Binding IsCompressing, Converter={StaticResource InvBoolToVis}}"
+                                                                Margin="0,0,6,0" />
+                                                        <Button Content="Cancelar"
+                                                                Style="{StaticResource DangerButtonStyle}"
+                                                                Command="{Binding DataContext.CancelCompressionCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                Visibility="{Binding IsCompressing, Converter={StaticResource BoolToVis}}"
+                                                                Margin="0,0,6,0" />
+                                                        <Button Content="Carpeta"
+                                                                Style="{StaticResource GhostButtonStyle}"
+                                                                Command="{Binding DataContext.RevealClipCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                CommandParameter="{Binding}"
+                                                                Margin="0,0,4,0" />
+                                                        <Button Content="×"
+                                                                Style="{StaticResource GhostButtonStyle}"
+                                                                Command="{Binding DataContext.DeleteClipCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                CommandParameter="{Binding}"
+                                                                IsEnabled="{Binding IsNotCompressing}"
+                                                                ToolTip="Eliminar clip" />
+                                                    </StackPanel>
+                                                </Grid>
+
+                                                <StackPanel Margin="0,10,0,0"
+                                                            Visibility="{Binding IsCompressing, Converter={StaticResource BoolToVis}}">
+                                                    <ProgressBar Style="{StaticResource ModernProgressBarStyle}"
+                                                                 Minimum="0"
+                                                                 Maximum="100"
+                                                                 Value="{Binding CompressionProgress, Mode=OneWay}" />
+                                                    <TextBlock Text="{Binding CompressionStatusText}"
+                                                               Style="{StaticResource FieldHintStyle}"
+                                                               Margin="0,5,0,0" />
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+
+                        <!-- SECCIÓN 2: CALIDAD Y AUDIO -->
+                        <StackPanel Visibility="{Binding SelectedSectionIndex, Converter={StaticResource IntToVis}, ConverterParameter=2}">
+                            <TextBlock Text="Calidad y Audio" Style="{StaticResource SectionTitleStyle}" />
+                            <TextBlock Text="Ajusta la nitidez del video, la duración de los clips rápidos y qué sonidos se graban."
+                                       Style="{StaticResource SectionSubtitleStyle}"
+                                       Margin="0,0,0,16" />
+
+                            <!-- Video -->
+                            <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,14">
+                                <StackPanel>
+                                    <TextBlock Text="Video" Style="{StaticResource CardTitleStyle}" Margin="0,0,0,12" />
+
+                                    <Grid Margin="0,0,0,12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="260" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="Fluidez (FPS)" Style="{StaticResource FieldLabelStyle}" />
+                                            <TextBlock Text="60 FPS se ve muy fluido sin exigir de más a tu PC." Style="{StaticResource FieldHintStyle}" />
+                                        </StackPanel>
+                                        <ComboBox Grid.Column="1"
+                                                  Style="{StaticResource ModernComboBoxStyle}"
+                                                  ItemsSource="{Binding FpsOptions}"
+                                                  DisplayMemberPath="Label"
+                                                  SelectedValuePath="Value"
+                                                  SelectedValue="{Binding VideoFps}" />
+                                    </Grid>
+
+                                    <Grid Margin="0,0,0,12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="260" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="Resolución máxima" Style="{StaticResource FieldLabelStyle}" />
+                                            <TextBlock Text="Reduce el tamaño del archivo si grabas en pantallas grandes." Style="{StaticResource FieldHintStyle}" />
+                                        </StackPanel>
+                                        <ComboBox Grid.Column="1"
+                                                  Style="{StaticResource ModernComboBoxStyle}"
+                                                  ItemsSource="{Binding ResolutionOptions}"
+                                                  DisplayMemberPath="Label"
+                                                  SelectedValuePath="Value"
+                                                  SelectedValue="{Binding VideoResolutionScale}" />
+                                    </Grid>
+
+                                    <Grid Margin="0,0,0,12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="260" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="Modo de calidad" Style="{StaticResource FieldLabelStyle}" />
+                                            <TextBlock Text="Automático equilibra buena imagen y archivos livianos." Style="{StaticResource FieldHintStyle}" />
+                                        </StackPanel>
+                                        <ComboBox Grid.Column="1"
+                                                  Style="{StaticResource ModernComboBoxStyle}"
+                                                  ItemsSource="{Binding RateControlOptions}"
+                                                  DisplayMemberPath="Label"
+                                                  SelectedValuePath="Value"
+                                                  SelectedValue="{Binding VideoRateControl}" />
+                                    </Grid>
+
+                                    <Grid Margin="0,0,0,12" Visibility="{Binding UsesBitrateSlider, Converter={StaticResource BoolToVis}}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="260" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="Calidad de video" Style="{StaticResource FieldLabelStyle}" />
+                                            <TextBlock Text="{Binding VideoBitrateDisplay}" Style="{StaticResource FieldHintStyle}" />
+                                        </StackPanel>
+                                        <Slider Grid.Column="1"
+                                                Style="{StaticResource ModernSliderStyle}"
+                                                Minimum="2000"
+                                                Maximum="50000"
+                                                TickFrequency="1000"
+                                                IsSnapToTickEnabled="True"
+                                                Value="{Binding VideoBitrateKbps}" />
+                                    </Grid>
+
+                                    <Grid Margin="0,0,0,12" Visibility="{Binding UsesQualitySlider, Converter={StaticResource BoolToVis}}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="260" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="Nivel de nitidez" Style="{StaticResource FieldLabelStyle}" />
+                                            <TextBlock Text="{Binding VideoQualityDisplay}" Style="{StaticResource FieldHintStyle}" />
+                                        </StackPanel>
+                                        <Slider Grid.Column="1"
+                                                Style="{StaticResource ModernSliderStyle}"
+                                                Minimum="1"
+                                                Maximum="100"
+                                                TickFrequency="1"
+                                                IsSnapToTickEnabled="True"
+                                                Value="{Binding VideoQualityLevel}" />
+                                    </Grid>
+
+                                    <Grid Margin="0,0,0,12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="260" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="Procesamiento de video" Style="{StaticResource FieldLabelStyle}" />
+                                            <TextBlock Text="Usar la tarjeta gráfica reduce al mínimo el impacto mientras juegas." Style="{StaticResource FieldHintStyle}" />
+                                        </StackPanel>
+                                        <ComboBox Grid.Column="1"
+                                                  Style="{StaticResource ModernComboBoxStyle}"
+                                                  ItemsSource="{Binding EncoderOptions}"
+                                                  DisplayMemberPath="Label"
+                                                  SelectedValuePath="Value"
+                                                  SelectedValue="{Binding VideoEncoder}" />
+                                    </Grid>
+
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="Capturar cursor del mouse" Style="{StaticResource FieldLabelStyle}" />
+                                            <TextBlock Text="Incluir el puntero en grabaciones de pantalla y ventana." Style="{StaticResource FieldHintStyle}" />
+                                        </StackPanel>
+                                        <CheckBox Grid.Column="1"
+                                                  Style="{StaticResource SwitchToggleStyle}"
+                                                  IsChecked="{Binding CaptureCursor}" />
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Clip instantáneo -->
+                            <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,14">
+                                <StackPanel>
+                                    <TextBlock Text="Clip instantáneo" Style="{StaticResource CardTitleStyle}" Margin="0,0,0,12" />
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="260" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="Tiempo guardado" Style="{StaticResource FieldLabelStyle}" />
+                                            <TextBlock Style="{StaticResource FieldHintStyle}">
+                                                <Run Text="{Binding ReplayDurationDisplay, Mode=OneWay}" />
+                                                <Run Text=" · " />
+                                                <Run Text="{Binding ReplayMemoryEstimateText, Mode=OneWay}" />
+                                            </TextBlock>
+                                        </StackPanel>
+                                        <Slider Grid.Column="1"
+                                                Style="{StaticResource ModernSliderStyle}"
+                                                Minimum="10"
+                                                Maximum="180"
+                                                TickFrequency="5"
+                                                IsSnapToTickEnabled="True"
+                                                Value="{Binding ReplayDurationSeconds}" />
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Audio -->
+                            <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,14">
+                                <StackPanel>
+                                    <TextBlock Text="Audio" Style="{StaticResource CardTitleStyle}" Margin="0,0,0,12" />
+
+                                    <Grid Margin="0,0,0,12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="180" />
+                                            <ColumnDefinition Width="52" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="Sonido de la PC" Style="{StaticResource FieldLabelStyle}" />
+                                            <TextBlock Text="Juegos, llamadas de Discord, navegador, etc." Style="{StaticResource FieldHintStyle}" />
+                                        </StackPanel>
+                                        <Slider Grid.Column="1"
+                                                Style="{StaticResource ModernSliderStyle}"
+                                                Minimum="0"
+                                                Maximum="150"
+                                                Value="{Binding SystemAudioVolumePercent}"
+                                                IsEnabled="{Binding CaptureSystemAudio}"
+                                                Margin="12,0,8,0" />
+                                        <TextBlock Grid.Column="2"
+                                                   Text="{Binding SystemAudioVolumePercent, StringFormat={}{0}%}"
+                                                   FontSize="12"
+                                                   Foreground="{StaticResource TextSecondaryBrush}"
+                                                   VerticalAlignment="Center" />
+                                        <CheckBox Grid.Column="3"
+                                                  Style="{StaticResource SwitchToggleStyle}"
+                                                  IsChecked="{Binding CaptureSystemAudio}" />
+                                    </Grid>
+
+                                    <Grid Margin="0,0,0,12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="180" />
+                                            <ColumnDefinition Width="52" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="Micrófono" Style="{StaticResource FieldLabelStyle}" />
+                                            <TextBlock Text="Mezcla tu voz dentro del clip." Style="{StaticResource FieldHintStyle}" />
+                                        </StackPanel>
+                                        <Slider Grid.Column="1"
+                                                Style="{StaticResource ModernSliderStyle}"
+                                                Minimum="0"
+                                                Maximum="150"
+                                                Value="{Binding MicrophoneVolumePercent}"
+                                                IsEnabled="{Binding CaptureMicrophone}"
+                                                Margin="12,0,8,0" />
+                                        <TextBlock Grid.Column="2"
+                                                   Text="{Binding MicrophoneVolumePercent, StringFormat={}{0}%}"
+                                                   FontSize="12"
+                                                   Foreground="{StaticResource TextSecondaryBrush}"
+                                                   VerticalAlignment="Center" />
+                                        <CheckBox Grid.Column="3"
+                                                  Style="{StaticResource SwitchToggleStyle}"
+                                                  IsChecked="{Binding CaptureMicrophone}" />
+                                    </Grid>
+
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="260" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="Calidad de audio" Style="{StaticResource FieldLabelStyle}" />
+                                            <TextBlock Text="160–192 kbps ofrece audio nítido sin inflar el archivo." Style="{StaticResource FieldHintStyle}" />
+                                        </StackPanel>
+                                        <ComboBox Grid.Column="1"
+                                                  Style="{StaticResource ModernComboBoxStyle}"
+                                                  ItemsSource="{Binding AudioBitrateOptions}"
+                                                  DisplayMemberPath="Label"
+                                                  SelectedValuePath="Value"
+                                                  SelectedValue="{Binding AudioBitrateKbps}" />
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Discord -->
+                            <Border Style="{StaticResource CardBorderStyle}">
+                                <StackPanel>
+                                    <TextBlock Text="Enviar por Discord" Style="{StaticResource CardTitleStyle}" Margin="0,0,0,12" />
+
+                                    <Grid Margin="0,0,0,12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="260" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="Tamaño máximo objetivo" Style="{StaticResource FieldLabelStyle}" />
+                                            <TextBlock Text="Límite de peso para reducir automáticamente el archivo." Style="{StaticResource FieldHintStyle}" />
+                                        </StackPanel>
+                                        <ComboBox Grid.Column="1"
+                                                  Style="{StaticResource ModernComboBoxStyle}"
+                                                  ItemsSource="{Binding DiscordTargetOptions}"
+                                                  DisplayMemberPath="Label"
+                                                  SelectedValuePath="Value"
+                                                  SelectedValue="{Binding DiscordTargetSizeMb}" />
+                                    </Grid>
+
+                                    <Grid Margin="0,0,0,12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="Comprimir automáticamente al terminar" Style="{StaticResource FieldLabelStyle}" />
+                                            <TextBlock Text="Genera la versión liviana apenas finaliza cada clip." Style="{StaticResource FieldHintStyle}" />
+                                        </StackPanel>
+                                        <CheckBox Grid.Column="1"
+                                                  Style="{StaticResource SwitchToggleStyle}"
+                                                  IsChecked="{Binding DiscordAutoCompress}" />
+                                    </Grid>
+
+                                    <Grid Margin="0,0,0,12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="Copiar al portapapeles al comprimir" Style="{StaticResource FieldLabelStyle}" />
+                                            <TextBlock Text="Listo para pegar con Ctrl+V en cualquier chat." Style="{StaticResource FieldHintStyle}" />
+                                        </StackPanel>
+                                        <CheckBox Grid.Column="1"
+                                                  Style="{StaticResource SwitchToggleStyle}"
+                                                  IsChecked="{Binding DiscordCopyToClipboard}" />
+                                    </Grid>
+
+                                    <StackPanel>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                                                <TextBlock Text="Motor de compresión (FFmpeg)" Style="{StaticResource FieldLabelStyle}" />
+                                                <TextBlock Text="{Binding FfmpegStatusText}"
+                                                           Style="{StaticResource FieldHintStyle}"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           ToolTip="{Binding FfmpegResolvedPath}" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Button Content="Instalar FFmpeg"
+                                                        Style="{StaticResource PrimaryButtonStyle}"
+                                                        Command="{Binding InstallFfmpegCommand}"
+                                                        Visibility="{Binding ShowInstallFfmpegButton, Converter={StaticResource BoolToVis}}"
+                                                        Margin="0,0,6,0"
+                                                        ToolTip="Descarga FFmpeg y lo agrega al PATH del usuario" />
+                                                <Button Content="Cancelar"
+                                                        Style="{StaticResource DangerButtonStyle}"
+                                                        Command="{Binding CancelFfmpegInstallCommand}"
+                                                        Visibility="{Binding IsInstallingFfmpeg, Converter={StaticResource BoolToVis}}"
+                                                        Margin="0,0,6,0" />
+                                                <Button Content="{Binding SearchFfmpegButtonText}"
+                                                        Style="{StaticResource SecondaryButtonStyle}"
+                                                        Command="{Binding SearchFfmpegCommand}"
+                                                        ToolTip="Buscar automáticamente ffmpeg.exe en el equipo" />
+                                                <Button Content="Seleccionar..."
+                                                        Style="{StaticResource GhostButtonStyle}"
+                                                        Command="{Binding BrowseFfmpegCommand}"
+                                                        Margin="6,0,0,0"
+                                                        ToolTip="Elegir manualmente la ruta de ffmpeg.exe" />
+                                            </StackPanel>
+                                        </Grid>
+
+                                        <StackPanel Margin="0,10,0,0"
+                                                    Visibility="{Binding IsInstallingFfmpeg, Converter={StaticResource BoolToVis}}">
+                                            <ProgressBar Style="{StaticResource ModernProgressBarStyle}"
+                                                         Minimum="0"
+                                                         Maximum="100"
+                                                         Value="{Binding FfmpegInstallProgress, Mode=OneWay}" />
+                                            <TextBlock Text="{Binding FfmpegInstallStatusText}"
+                                                       Style="{StaticResource FieldHintStyle}"
+                                                       Margin="0,5,0,0" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- SECCIÓN 3: ATAJOS Y GENERAL -->
+                        <StackPanel Visibility="{Binding SelectedSectionIndex, Converter={StaticResource IntToVis}, ConverterParameter=3}">
+                            <TextBlock Text="Atajos y General" Style="{StaticResource SectionTitleStyle}" />
+                            <TextBlock Text="Configura tus atajos globales y el comportamiento en Windows 10 / 11."
+                                       Style="{StaticResource SectionSubtitleStyle}"
+                                       Margin="0,0,0,16" />
+
+                            <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,14">
+                                <StackPanel>
+                                    <Grid Margin="0,0,0,4">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="Atajos globales" Style="{StaticResource CardTitleStyle}" VerticalAlignment="Center" />
+                                        <Button Grid.Column="1"
+                                                Content="Restaurar predeterminados"
+                                                Style="{StaticResource GhostButtonStyle}"
+                                                Command="{Binding ResetHotkeysCommand}"
+                                                Padding="8,4"
+                                                FontSize="12" />
+                                    </Grid>
+                                    <TextBlock Text="Haz clic en un recuadro y presiona la combinación deseada (Esc cancela, Supr limpia)."
+                                               Style="{StaticResource FieldHintStyle}"
+                                               Margin="0,0,0,14" />
+
+                                    <Grid Margin="0,0,0,10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="220" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="Guardar clip instantáneo" Style="{StaticResource FieldLabelStyle}" />
+                                        <controls:HotkeyBox Grid.Column="1"
+                                                            Binding="{Binding SaveReplayHotkey, Mode=TwoWay}"
+                                                            ConflictMessage="{Binding SaveReplayConflict}" />
+                                    </Grid>
+
+                                    <Grid Margin="0,0,0,10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="220" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="Grabar / detener pantalla completa" Style="{StaticResource FieldLabelStyle}" />
+                                        <controls:HotkeyBox Grid.Column="1"
+                                                            Binding="{Binding FullscreenHotkey, Mode=TwoWay}"
+                                                            ConflictMessage="{Binding FullscreenConflict}" />
+                                    </Grid>
+
+                                    <Grid Margin="0,0,0,10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="220" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="Grabar / detener ventana actual" Style="{StaticResource FieldLabelStyle}" />
+                                        <controls:HotkeyBox Grid.Column="1"
+                                                            Binding="{Binding ActiveWindowHotkey, Mode=TwoWay}"
+                                                            ConflictMessage="{Binding ActiveWindowConflict}" />
+                                    </Grid>
+
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="220" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="Grabar / detener ventana elegida" Style="{StaticResource FieldLabelStyle}" />
+                                        <controls:HotkeyBox Grid.Column="1"
+                                                            Binding="{Binding SelectedWindowHotkey, Mode=TwoWay}"
+                                                            ConflictMessage="{Binding SelectedWindowConflict}" />
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource CardBorderStyle}">
+                                <StackPanel>
+                                    <TextBlock Text="General" Style="{StaticResource CardTitleStyle}" Margin="0,0,0,12" />
+
+                                    <TextBlock Text="Carpeta de salida" Style="{StaticResource FieldLabelStyle}" Margin="0,0,0,6" />
+                                    <Grid Margin="0,0,0,14">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBox Style="{StaticResource ModernTextBoxStyle}"
+                                                 Text="{Binding OutputDirectory, UpdateSourceTrigger=LostFocus}"
+                                                 IsReadOnly="True" />
+                                        <Button Grid.Column="1"
+                                                Content="Cambiar..."
+                                                Style="{StaticResource SecondaryButtonStyle}"
+                                                Command="{Binding BrowseOutputFolderCommand}"
+                                                Margin="8,0,0,0" />
+                                    </Grid>
+
+                                    <Grid Margin="0,0,0,12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="Iniciar con Windows" Style="{StaticResource FieldLabelStyle}" />
+                                            <TextBlock Text="Abre Mai-Tape minimizado en la bandeja al encender la PC." Style="{StaticResource FieldHintStyle}" />
+                                        </StackPanel>
+                                        <CheckBox Grid.Column="1" Style="{StaticResource SwitchToggleStyle}" IsChecked="{Binding StartWithWindows}" />
+                                    </Grid>
+
+                                    <Grid Margin="0,0,0,12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="Minimizar a la bandeja al cerrar" Style="{StaticResource FieldLabelStyle}" />
+                                            <TextBlock Text="La X oculta la ventana sin cerrar los atajos ni los clips rápidos." Style="{StaticResource FieldHintStyle}" />
+                                        </StackPanel>
+                                        <CheckBox Grid.Column="1" Style="{StaticResource SwitchToggleStyle}" IsChecked="{Binding MinimizeToTrayOnClose}" />
+                                    </Grid>
+
+                                    <Grid Margin="0,0,0,12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="Iniciar minimizado en la bandeja" Style="{StaticResource FieldLabelStyle}" />
+                                            <TextBlock Text="No muestra la ventana principal al iniciar manualmente." Style="{StaticResource FieldHintStyle}" />
+                                        </StackPanel>
+                                        <CheckBox Grid.Column="1" Style="{StaticResource SwitchToggleStyle}" IsChecked="{Binding StartMinimizedToTray}" />
+                                    </Grid>
+
+                                    <Grid Margin="0,0,0,12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="Avisos flotantes en pantalla" Style="{StaticResource FieldLabelStyle}" />
+                                            <TextBlock Text="Muestra una tarjeta discreta en una esquina al guardar o detener un clip." Style="{StaticResource FieldHintStyle}" />
+                                        </StackPanel>
+                                        <CheckBox Grid.Column="1" Style="{StaticResource SwitchToggleStyle}" IsChecked="{Binding ShowNotifications}" />
+                                    </Grid>
+
+                                    <Grid Margin="0,0,0,12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="200" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="Posición del aviso flotante" Style="{StaticResource FieldLabelStyle}" />
+                                            <TextBlock Text="Esquina donde aparece la tarjeta con acceso rápido a la carpeta." Style="{StaticResource FieldHintStyle}" />
+                                        </StackPanel>
+                                        <ComboBox Grid.Column="1"
+                                                  Style="{StaticResource ModernComboBoxStyle}"
+                                                  ItemsSource="{Binding OverlayCornerOptions}"
+                                                  DisplayMemberPath="Label"
+                                                  SelectedValuePath="Value"
+                                                  SelectedValue="{Binding OverlayCorner}"
+                                                  IsEnabled="{Binding ShowNotifications}"
+                                                  Margin="12,0,8,0" />
+                                        <Button Grid.Column="2"
+                                                Content="Probar"
+                                                Style="{StaticResource SecondaryButtonStyle}"
+                                                Command="{Binding TestOverlayCommand}" />
+                                    </Grid>
+
+                                    <Grid Margin="0,0,0,14">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="Sonidos de feedback" Style="{StaticResource FieldLabelStyle}" />
+                                            <TextBlock Text="Tono breve al grabar o guardar un clip." Style="{StaticResource FieldHintStyle}" />
+                                        </StackPanel>
+                                        <CheckBox Grid.Column="1" Style="{StaticResource SwitchToggleStyle}" IsChecked="{Binding PlayFeedbackSounds}" />
+                                    </Grid>
+
+                                    <TextBlock FontSize="11" Foreground="{StaticResource TextMutedBrush}" TextTrimming="CharacterEllipsis">
+                                        <Run Text="Archivo de configuración: " />
+                                        <Run Text="{Binding ConfigFilePath, Mode=OneWay}" />
+                                    </TextBlock>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Actualizaciones -->
+                            <Border Style="{StaticResource CardBorderStyle}" Margin="0,14,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="Actualizaciones" Style="{StaticResource CardTitleStyle}" Margin="0,0,0,12" />
+
+                                    <Grid Margin="0,0,0,12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="Buscar actualizaciones al iniciar" Style="{StaticResource FieldLabelStyle}" />
+                                            <TextBlock Text="Comprueba en segundo plano si hay una versión nueva en GitHub." Style="{StaticResource FieldHintStyle}" />
+                                        </StackPanel>
+                                        <CheckBox Grid.Column="1"
+                                                  Style="{StaticResource SwitchToggleStyle}"
+                                                  IsChecked="{Binding CheckForUpdatesOnStartup}" />
+                                    </Grid>
+
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                                            <TextBlock Style="{StaticResource FieldLabelStyle}">
+                                                <Run Text="Versión actual · " />
+                                                <Run Text="{Binding AppVersionText, Mode=OneWay}" />
+                                            </TextBlock>
+                                            <TextBlock Text="{Binding UpdateStatusText}"
+                                                       Style="{StaticResource FieldHintStyle}" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Button Content="Actualizar"
+                                                    Style="{StaticResource PrimaryButtonStyle}"
+                                                    Command="{Binding InstallUpdateCommand}"
+                                                    Visibility="{Binding ShowInstallUpdateButton, Converter={StaticResource BoolToVis}}"
+                                                    Margin="0,0,6,0" />
+                                            <Button Content="Cancelar"
+                                                    Style="{StaticResource DangerButtonStyle}"
+                                                    Command="{Binding CancelUpdateCommand}"
+                                                    Visibility="{Binding IsDownloadingUpdate, Converter={StaticResource BoolToVis}}"
+                                                    Margin="0,0,6,0" />
+                                            <Button Content="{Binding CheckUpdatesButtonText}"
+                                                    Style="{StaticResource SecondaryButtonStyle}"
+                                                    Command="{Binding CheckForUpdatesCommand}" />
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <StackPanel Margin="0,10,0,0"
+                                                Visibility="{Binding IsDownloadingUpdate, Converter={StaticResource BoolToVis}}">
+                                        <ProgressBar Style="{StaticResource ModernProgressBarStyle}"
+                                                     Minimum="0"
+                                                     Maximum="100"
+                                                     Value="{Binding UpdateProgress, Mode=OneWay}" />
+                                        <TextBlock Text="{Binding UpdateProgressText}"
+                                                   Style="{StaticResource FieldHintStyle}"
+                                                   Margin="0,5,0,0" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

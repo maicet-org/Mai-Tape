@@ -1,0 +1,19 @@
+# Compilación y artefactos de .NET
+bin/
+obj/
+dist/
+
+# IDEs
+.vs/
+.idea/
+*.user
+*.suo
+*.sln.docstates
+*.DotSettings.user
+
+# Temporales y logs
+*.log
+*.tmp
+*.bak
+Thumbs.db
+Desktop.ini
