@@ -27,6 +27,8 @@ public partial class App : Application
     private RecorderCoordinator? _coordinator;
     private TrayService? _trayService;
     private OverlayToastService? _overlayToastService;
+    private OverlayHubService? _overlayHubService;
+    private RecordingIndicatorService? _recordingIndicatorService;
     private MainViewModel? _mainViewModel;
     private MainWindow? _mainWindow;
     private WindowPickerWindow? _activeWindowPicker;
@@ -68,10 +70,16 @@ public partial class App : Application
         var discordCompressor = new DiscordCompressor();
         var updateService = new UpdateService();
         _overlayToastService = new OverlayToastService(Dispatcher);
+        _overlayHubService = new OverlayHubService(Dispatcher);
+        _recordingIndicatorService = new RecordingIndicatorService(Dispatcher);
+        _recordingIndicatorService.StopRequested += async (_, _) => await _coordinator.StopActiveRecordingAsync();
+        _recordingIndicatorService.OpenOverlayRequested += (_, _) => ToggleOverlayHub();
+
         _mainViewModel = new MainViewModel(_configService, _coordinator, _windowTracker, clipsService, _overlayToastService, discordCompressor, updateService, ExitApplication);
         _mainWindow = new MainWindow(_mainViewModel, _configService);
 
         _trayService = new TrayService();
+        _trayService.OpenOverlayRequested += (_, _) => ToggleOverlayHub();
         _trayService.OpenWindowRequested += (_, _) => _mainWindow.RestoreAndActivate();
         _trayService.ToggleReplayRequested += async (_, _) =>
             await _coordinator.SetReplayBufferAsync(!_coordinator.CurrentSnapshot.IsReplayArmed);
@@ -79,9 +87,11 @@ public partial class App : Application
             ClipsLibraryService.OpenFolder(_configService.Current.OutputDirectory);
         _trayService.ExitRequested += (_, _) => ExitApplication();
 
-        _coordinator.StateChanged += (_, snapshot) => _trayService.UpdateState(snapshot);
-        _coordinator.RecordingStarting += (_, _) => _overlayToastService.CloseCurrentImmediate();
+        _configService.ConfigSaved += OnConfigSaved;
+        _coordinator.StateChanged += OnCoordinatorStateChanged;
+        _coordinator.RecordingStarting += OnRecordingStarting;
         _coordinator.WindowPickerRequested += OnWindowPickerRequested;
+        _coordinator.OverlayToggleRequested += OnOverlayToggleRequested;
         _coordinator.NotificationRequested += (_, payload) =>
         {
             bool isRecording = _coordinator.CurrentSnapshot.Mode != RecorderMode.Idle;
@@ -112,6 +122,7 @@ public partial class App : Application
 
         await _coordinator.InitializeAsync();
         _trayService.UpdateState(_coordinator.CurrentSnapshot);
+        SyncRecordingIndicator(_coordinator.CurrentSnapshot);
 
         bool startMinimized = e.Args.Any(a => a.Equals("--minimized", StringComparison.OrdinalIgnoreCase))
             || _configService.Current.StartMinimizedToTray;
@@ -123,8 +134,58 @@ public partial class App : Application
         }
     }
 
+    private void OnCoordinatorStateChanged(object? sender, RecorderSnapshot snapshot)
+    {
+        _trayService?.UpdateState(snapshot);
+        SyncRecordingIndicator(snapshot);
+    }
+
+    private void OnConfigSaved(object? sender, AppConfig config)
+    {
+        if (_coordinator is not null)
+        {
+            SyncRecordingIndicator(_coordinator.CurrentSnapshot);
+        }
+    }
+
+    private void OnRecordingStarting(object? sender, EventArgs e)
+    {
+        _overlayToastService?.CloseCurrentImmediate();
+        _overlayHubService?.CloseImmediate();
+        _recordingIndicatorService?.HideImmediate();
+    }
+
+    private void OnOverlayToggleRequested(object? sender, EventArgs e)
+        => ToggleOverlayHub();
+
+    private void ToggleOverlayHub()
+    {
+        if (_overlayHubService is null || _mainViewModel is null || _coordinator is null || _configService is null || _mainWindow is null)
+        {
+            return;
+        }
+
+        _overlayHubService.Toggle(_mainViewModel, _coordinator, _configService, () => _mainWindow.RestoreAndActivate());
+    }
+
+    private void SyncRecordingIndicator(RecorderSnapshot snapshot)
+    {
+        if (_recordingIndicatorService is null || _configService is null)
+        {
+            return;
+        }
+
+        _recordingIndicatorService.SyncState(
+            snapshot,
+            _configService.Current.ShowRecordingIndicator,
+            _configService.Current.RecordingIndicatorCorner,
+            _configService.Current.Hotkeys.ToggleOverlay.DisplayText);
+    }
+
     private void OnWindowPickerRequested(object? sender, EventArgs e)
     {
+        _overlayHubService?.CloseImmediate();
+
         if (_activeWindowPicker is not null)
         {
             try { _activeWindowPicker.Close(); } catch { }
@@ -218,6 +279,21 @@ public partial class App : Application
         try { _activeWindowPicker?.Close(); } catch { }
         _activeWindowPicker = null;
 
+        if (_configService is not null)
+        {
+            _configService.ConfigSaved -= OnConfigSaved;
+        }
+
+        if (_coordinator is not null)
+        {
+            _coordinator.StateChanged -= OnCoordinatorStateChanged;
+            _coordinator.RecordingStarting -= OnRecordingStarting;
+            _coordinator.WindowPickerRequested -= OnWindowPickerRequested;
+            _coordinator.OverlayToggleRequested -= OnOverlayToggleRequested;
+        }
+
+        _overlayHubService?.CloseImmediate();
+        _recordingIndicatorService?.HideImmediate();
         _overlayToastService?.CloseCurrent();
         _trayService?.Dispose();
         _mainViewModel?.Dispose();

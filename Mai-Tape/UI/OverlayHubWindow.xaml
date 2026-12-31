@@ -1,0 +1,932 @@
+<Window x:Class="MaiTape.UI.OverlayHubWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:converters="clr-namespace:MaiTape.UI.Converters"
+        Title="Mai-Tape Overlay"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        Topmost="True"
+        ShowInTaskbar="False"
+        ResizeMode="NoResize"
+        Opacity="0"
+        PreviewKeyDown="OnWindowPreviewKeyDown"
+        Deactivated="OnWindowDeactivated">
+
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+        <converters:InverseBoolToVisibilityConverter x:Key="InvBoolToVis" />
+
+        <Style x:Key="OverlayWidgetBorderStyle" TargetType="Border">
+            <Setter Property="Background" Value="#EB14181F" />
+            <Setter Property="BorderBrush" Value="#2C3444" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="9" />
+            <Setter Property="Effect">
+                <Setter.Value>
+                    <DropShadowEffect BlurRadius="16"
+                                      ShadowDepth="4"
+                                      Opacity="0.48"
+                                      Color="#000000" />
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="OverlayBarToggleStyle" TargetType="ToggleButton">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="#949BA8" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="9,4" />
+            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="Root"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="6"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Root" Property="Background" Value="#1E2430" />
+                                <Setter Property="Foreground" Value="#F0F2F5" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Root" Property="Background" Value="#1E2A40" />
+                                <Setter TargetName="Root" Property="BorderBrush" Value="#5B8DEF" />
+                                <Setter Property="Foreground" Value="#F0F2F5" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="WidgetIconButtonStyle" TargetType="Button">
+            <Setter Property="Width" Value="22" />
+            <Setter Property="Height" Value="22" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="#949BA8" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="ToolTipService.InitialShowDelay" Value="200" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Root"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="5">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Root" Property="Background" Value="#232A38" />
+                                <Setter Property="Foreground" Value="#F0F2F5" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Root" Property="Opacity" Value="0.82" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Root" Property="Opacity" Value="0.35" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="WidgetDangerIconButtonStyle" TargetType="Button" BasedOn="{StaticResource WidgetIconButtonStyle}">
+            <Setter Property="Background" Value="#2E1519" />
+            <Setter Property="Foreground" Value="#FCA5A5" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Root"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="5">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Root" Property="Background" Value="#3D1B20" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Root" Property="Opacity" Value="0.82" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="CompactCaptureTileStyle" TargetType="Button">
+            <Setter Property="Background" Value="#10141B" />
+            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+            <Setter Property="BorderBrush" Value="#252C3A" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="4,8" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="ToolTipService.InitialShowDelay" Value="250" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Root"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="6"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Root" Property="Background" Value="#1C222D" />
+                                <Setter TargetName="Root" Property="BorderBrush" Value="#3D465A" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Root" Property="Opacity" Value="0.85" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Root" Property="Opacity" Value="0.4" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="CompactSwitchStyle" TargetType="CheckBox">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <Border x:Name="Track"
+                                Width="32"
+                                Height="17"
+                                CornerRadius="8.5"
+                                Background="#252B38"
+                                BorderBrush="#353D4F"
+                                BorderThickness="1"
+                                Padding="2">
+                            <Ellipse x:Name="Thumb"
+                                     Width="11"
+                                     Height="11"
+                                     Fill="#949BA8"
+                                     HorizontalAlignment="Left"
+                                     VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Track" Property="Background" Value="{StaticResource AccentFocusBrush}" />
+                                <Setter TargetName="Track" Property="BorderBrush" Value="{StaticResource AccentFocusBrush}" />
+                                <Setter TargetName="Thumb" Property="Fill" Value="#FFFFFF" />
+                                <Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right" />
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Track" Property="Opacity" Value="0.92" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Track" Property="Opacity" Value="0.4" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <!-- Backdrop sutil para no tapar innecesariamente lo que hay detrás -->
+    <Grid x:Name="BackdropGrid"
+          Background="#66090B0F"
+          MouseLeftButtonDown="OnBackdropMouseLeftButtonDown">
+
+        <!-- Canvas libre para widgets independientes y movibles -->
+        <Canvas x:Name="WidgetCanvas"
+                Background="Transparent"
+                MouseLeftButtonDown="OnBackdropMouseLeftButtonDown"
+                SizeChanged="OnWidgetCanvasSizeChanged">
+
+            <!-- WIDGET 1: CAPTURA (arriba a la izquierda por defecto) -->
+            <Border x:Name="CaptureWidget"
+                    Width="268"
+                    Style="{StaticResource OverlayWidgetBorderStyle}"
+                    PreviewMouseLeftButtonDown="OnWidgetPreviewMouseDown">
+                <StackPanel>
+                    <!-- Cabecera arrastrable -->
+                    <Border Background="#10141B"
+                            CornerRadius="8,8,0,0"
+                            BorderBrush="#232A38"
+                            BorderThickness="0,0,0,1"
+                            Padding="10,6"
+                            Cursor="SizeAll"
+                            Tag="Capture"
+                            MouseLeftButtonDown="OnWidgetHeaderMouseLeftButtonDown"
+                            MouseMove="OnWidgetHeaderMouseMove"
+                            MouseLeftButtonUp="OnWidgetHeaderMouseLeftButtonUp"
+                            LostMouseCapture="OnWidgetHeaderLostMouseCapture">
+                        <Grid>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Viewbox Width="12" Height="12" Margin="0,0,6,0" VerticalAlignment="Center">
+                                    <Canvas Width="16" Height="16">
+                                        <Path Data="M 2,4 L 14,4 L 14,12 L 2,12 Z M 5.5,8 L 10.5,8"
+                                              Stroke="#949BA8"
+                                              StrokeThickness="1.5"
+                                              StrokeLineJoin="Round"
+                                              StrokeStartLineCap="Round"
+                                              StrokeEndLineCap="Round" />
+                                    </Canvas>
+                                </Viewbox>
+                                <TextBlock Text="Captura"
+                                           FontSize="11.5"
+                                           FontWeight="SemiBold"
+                                           Foreground="{StaticResource TextPrimaryBrush}"
+                                           VerticalAlignment="Center" />
+                            </StackPanel>
+
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <Button Content="Detener"
+                                        Style="{StaticResource DangerButtonStyle}"
+                                        Padding="7,2"
+                                        FontSize="10.5"
+                                        Margin="0,0,4,0"
+                                        Focusable="False"
+                                        Visibility="{Binding IsRecording, Converter={StaticResource BoolToVis}}"
+                                        Click="OnStopRecordingClick" />
+                                <Button Content="×"
+                                        Style="{StaticResource WidgetIconButtonStyle}"
+                                        FontSize="13"
+                                        Tag="Capture"
+                                        ToolTip="Ocultar widget"
+                                        Click="OnHideWidgetClick" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- Contenido compacto -->
+                    <StackPanel Margin="10,9,10,9">
+                        <!-- 4 acciones compactas -->
+                        <Grid Margin="0,0,0,9">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="5" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="5" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="5" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Guardar clip instantáneo -->
+                            <Button Grid.Column="0"
+                                    Style="{StaticResource CompactCaptureTileStyle}"
+                                    Command="{Binding SaveReplayCommand}"
+                                    Click="OnSaveReplayClick"
+                                    ToolTip="{Binding SaveReplayBadgeText, StringFormat={}Guardar clip instantáneo ({0})}">
+                                <StackPanel HorizontalAlignment="Center">
+                                    <Viewbox Width="15" Height="15" Margin="0,0,0,4">
+                                        <Canvas Width="16" Height="16">
+                                            <Path Data="M 8,2 L 8,9.5 M 5,6.8 L 8,9.8 L 11,6.8 M 2.5,12.5 L 13.5,12.5"
+                                                  Stroke="#E6E9F0"
+                                                  StrokeThickness="1.5"
+                                                  StrokeStartLineCap="Round"
+                                                  StrokeEndLineCap="Round"
+                                                  StrokeLineJoin="Round" />
+                                        </Canvas>
+                                    </Viewbox>
+                                    <TextBlock Text="Clip"
+                                               FontSize="10"
+                                               FontWeight="Medium"
+                                               Foreground="{StaticResource TextPrimaryBrush}"
+                                               HorizontalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+
+                            <!-- Pantalla completa -->
+                            <Button Grid.Column="2"
+                                    Style="{StaticResource CompactCaptureTileStyle}"
+                                    Click="OnFullscreenClick"
+                                    ToolTip="{Binding FullscreenBadgeText, StringFormat={}Pantalla completa ({0})}">
+                                <StackPanel HorizontalAlignment="Center">
+                                    <Viewbox Width="15" Height="15" Margin="0,0,0,4">
+                                        <Canvas Width="16" Height="16">
+                                            <Path Data="M 2,3.5 L 14,3.5 L 14,11 L 2,11 Z M 5.5,13.5 L 10.5,13.5 M 8,11 L 8,13.5"
+                                                  Stroke="#E6E9F0"
+                                                  StrokeThickness="1.4"
+                                                  StrokeStartLineCap="Round"
+                                                  StrokeEndLineCap="Round"
+                                                  StrokeLineJoin="Round" />
+                                        </Canvas>
+                                    </Viewbox>
+                                    <TextBlock Text="Pantalla" FontSize="10" FontWeight="Medium" HorizontalAlignment="Center">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsRecordingFullscreen}" Value="True">
+                                                        <Setter Property="Text" Value="Detener" />
+                                                        <Setter Property="Foreground" Value="#FCA5A5" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </StackPanel>
+                            </Button>
+
+                            <!-- Ventana actual -->
+                            <Button Grid.Column="4"
+                                    Style="{StaticResource CompactCaptureTileStyle}"
+                                    Click="OnActiveWindowClick"
+                                    ToolTip="{Binding ActiveWindowBadgeText, StringFormat={}Ventana actual ({0})}">
+                                <StackPanel HorizontalAlignment="Center">
+                                    <Viewbox Width="15" Height="15" Margin="0,0,0,4">
+                                        <Canvas Width="16" Height="16">
+                                            <Path Data="M 2.5,3.5 L 13.5,3.5 L 13.5,12.5 L 2.5,12.5 Z M 2.5,6.5 L 13.5,6.5"
+                                                  Stroke="#E6E9F0"
+                                                  StrokeThickness="1.4"
+                                                  StrokeStartLineCap="Round"
+                                                  StrokeEndLineCap="Round"
+                                                  StrokeLineJoin="Round" />
+                                        </Canvas>
+                                    </Viewbox>
+                                    <TextBlock Text="Actual" FontSize="10" FontWeight="Medium" HorizontalAlignment="Center">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsRecordingActiveWindow}" Value="True">
+                                                        <Setter Property="Text" Value="Detener" />
+                                                        <Setter Property="Foreground" Value="#FCA5A5" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </StackPanel>
+                            </Button>
+
+                            <!-- Elegir ventana -->
+                            <Button Grid.Column="6"
+                                    Style="{StaticResource CompactCaptureTileStyle}"
+                                    Click="OnSelectWindowClick"
+                                    ToolTip="{Binding SelectedWindowBadgeText, StringFormat={}Elegir ventana ({0})}">
+                                <StackPanel HorizontalAlignment="Center">
+                                    <Viewbox Width="15" Height="15" Margin="0,0,0,4">
+                                        <Canvas Width="16" Height="16">
+                                            <Path Data="M 2,5 L 10.5,5 L 10.5,12.5 L 2,12.5 Z M 5.5,5 L 5.5,3 L 14,3 L 14,10.5 L 10.5,10.5"
+                                                  Stroke="#E6E9F0"
+                                                  StrokeThickness="1.4"
+                                                  StrokeStartLineCap="Round"
+                                                  StrokeEndLineCap="Round"
+                                                  StrokeLineJoin="Round" />
+                                        </Canvas>
+                                    </Viewbox>
+                                    <TextBlock Text="Ventana" FontSize="10" FontWeight="Medium" HorizontalAlignment="Center">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsRecordingSelectedWindow}" Value="True">
+                                                        <Setter Property="Text" Value="Detener" />
+                                                        <Setter Property="Foreground" Value="#FCA5A5" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+
+                        <!-- Fila compacta: Clip instantáneo -->
+                        <Border Background="#10141B"
+                                BorderBrush="#232A38"
+                                BorderThickness="1"
+                                CornerRadius="6"
+                                Padding="8,6">
+                            <Grid>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="Clip instantáneo"
+                                               FontSize="11.5"
+                                               FontWeight="Medium"
+                                               Foreground="{StaticResource TextPrimaryBrush}"
+                                               VerticalAlignment="Center" />
+                                    <TextBlock Text=" · "
+                                               FontSize="10.5"
+                                               Foreground="{StaticResource TextMutedBrush}"
+                                               VerticalAlignment="Center" />
+                                    <TextBlock Text="{Binding ReplayDurationDisplay, Mode=OneWay}"
+                                               FontSize="10.5"
+                                               Foreground="{StaticResource TextSecondaryBrush}"
+                                               VerticalAlignment="Center" />
+                                </StackPanel>
+                                <CheckBox Style="{StaticResource CompactSwitchStyle}"
+                                          HorizontalAlignment="Right"
+                                          IsChecked="{Binding IsReplayArmed, Mode=OneWay}"
+                                          Command="{Binding ToggleReplayCommand}" />
+                            </Grid>
+                        </Border>
+
+                        <!-- Contexto discreto (1 línea) -->
+                        <TextBlock x:Name="ContextTargetLabel"
+                                   Text=""
+                                   FontSize="10.5"
+                                   Foreground="{StaticResource TextMutedBrush}"
+                                   TextTrimming="CharacterEllipsis"
+                                   Margin="2,7,2,0" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- WIDGET 2: AUDIO RÁPIDO (abajo a la izquierda por defecto) -->
+            <Border x:Name="AudioWidget"
+                    Width="256"
+                    Style="{StaticResource OverlayWidgetBorderStyle}"
+                    PreviewMouseLeftButtonDown="OnWidgetPreviewMouseDown">
+                <StackPanel>
+                    <Border Background="#10141B"
+                            CornerRadius="8,8,0,0"
+                            BorderBrush="#232A38"
+                            BorderThickness="0,0,0,1"
+                            Padding="10,6"
+                            Cursor="SizeAll"
+                            Tag="Audio"
+                            MouseLeftButtonDown="OnWidgetHeaderMouseLeftButtonDown"
+                            MouseMove="OnWidgetHeaderMouseMove"
+                            MouseLeftButtonUp="OnWidgetHeaderMouseLeftButtonUp"
+                            LostMouseCapture="OnWidgetHeaderLostMouseCapture">
+                        <Grid>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Viewbox Width="12" Height="12" Margin="0,0,6,0" VerticalAlignment="Center">
+                                    <Canvas Width="16" Height="16">
+                                        <Path Data="M 2,6 L 5.5,6 L 9.5,2.5 L 9.5,13.5 L 5.5,10 L 2,10 Z M 12,5.5 C 13.5,6.8 13.5,9.2 12,10.5"
+                                              Stroke="#949BA8"
+                                              StrokeThickness="1.5"
+                                              StrokeStartLineCap="Round"
+                                              StrokeEndLineCap="Round"
+                                              StrokeLineJoin="Round" />
+                                    </Canvas>
+                                </Viewbox>
+                                <TextBlock Text="Audio rápido"
+                                           FontSize="11.5"
+                                           FontWeight="SemiBold"
+                                           Foreground="{StaticResource TextPrimaryBrush}"
+                                           VerticalAlignment="Center" />
+                            </StackPanel>
+                            <Button Content="×"
+                                    Style="{StaticResource WidgetIconButtonStyle}"
+                                    HorizontalAlignment="Right"
+                                    FontSize="13"
+                                    Tag="Audio"
+                                    ToolTip="Ocultar widget"
+                                    Click="OnHideWidgetClick" />
+                        </Grid>
+                    </Border>
+
+                    <StackPanel Margin="11,9,11,9">
+                        <!-- Sonido de la PC -->
+                        <Grid Margin="0,0,0,9">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <Grid Grid.Row="0" Margin="0,0,0,2">
+                                <TextBlock Text="Sonido de la PC"
+                                           FontSize="11"
+                                           FontWeight="Medium"
+                                           Foreground="{StaticResource TextPrimaryBrush}"
+                                           VerticalAlignment="Center" />
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding SystemAudioVolumePercent, StringFormat={}{0}%}"
+                                               FontSize="10.5"
+                                               Foreground="{StaticResource TextSecondaryBrush}"
+                                               Margin="0,0,8,0"
+                                               VerticalAlignment="Center" />
+                                    <CheckBox Style="{StaticResource CompactSwitchStyle}"
+                                              IsChecked="{Binding CaptureSystemAudio}" />
+                                </StackPanel>
+                            </Grid>
+                            <Slider Grid.Row="1"
+                                    Style="{StaticResource ModernSliderStyle}"
+                                    Height="18"
+                                    Minimum="0"
+                                    Maximum="150"
+                                    Value="{Binding SystemAudioVolumePercent}"
+                                    IsEnabled="{Binding CaptureSystemAudio}" />
+                        </Grid>
+
+                        <!-- Micrófono -->
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <Grid Grid.Row="0" Margin="0,0,0,2">
+                                <TextBlock Text="Micrófono"
+                                           FontSize="11"
+                                           FontWeight="Medium"
+                                           Foreground="{StaticResource TextPrimaryBrush}"
+                                           VerticalAlignment="Center" />
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding MicrophoneVolumePercent, StringFormat={}{0}%}"
+                                               FontSize="10.5"
+                                               Foreground="{StaticResource TextSecondaryBrush}"
+                                               Margin="0,0,8,0"
+                                               VerticalAlignment="Center" />
+                                    <CheckBox Style="{StaticResource CompactSwitchStyle}"
+                                              IsChecked="{Binding CaptureMicrophone}" />
+                                </StackPanel>
+                            </Grid>
+                            <Slider Grid.Row="1"
+                                    Style="{StaticResource ModernSliderStyle}"
+                                    Height="18"
+                                    Minimum="0"
+                                    Maximum="150"
+                                    Value="{Binding MicrophoneVolumePercent}"
+                                    IsEnabled="{Binding CaptureMicrophone}" />
+                        </Grid>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- WIDGET 3: CLIPS RECIENTES (arriba a la derecha por defecto) -->
+            <Border x:Name="ClipsWidget"
+                    Width="310"
+                    Style="{StaticResource OverlayWidgetBorderStyle}"
+                    PreviewMouseLeftButtonDown="OnWidgetPreviewMouseDown">
+                <StackPanel>
+                    <Border Background="#10141B"
+                            CornerRadius="8,8,0,0"
+                            BorderBrush="#232A38"
+                            BorderThickness="0,0,0,1"
+                            Padding="10,6"
+                            Cursor="SizeAll"
+                            Tag="Clips"
+                            MouseLeftButtonDown="OnWidgetHeaderMouseLeftButtonDown"
+                            MouseMove="OnWidgetHeaderMouseMove"
+                            MouseLeftButtonUp="OnWidgetHeaderMouseLeftButtonUp"
+                            LostMouseCapture="OnWidgetHeaderLostMouseCapture">
+                        <Grid>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Viewbox Width="12" Height="12" Margin="0,0,6,0" VerticalAlignment="Center">
+                                    <Canvas Width="16" Height="16">
+                                        <Path Data="M 2,3.5 L 14,3.5 L 14,12.5 L 2,12.5 Z M 6.5,5.8 L 10.5,8 L 6.5,10.2 Z"
+                                              Stroke="#949BA8"
+                                              StrokeThickness="1.35"
+                                              StrokeLineJoin="Round" />
+                                    </Canvas>
+                                </Viewbox>
+                                <TextBlock Text="Clips recientes"
+                                           FontSize="11.5"
+                                           FontWeight="SemiBold"
+                                           Foreground="{StaticResource TextPrimaryBrush}"
+                                           VerticalAlignment="Center" />
+                            </StackPanel>
+
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <Button Content="↻"
+                                        Style="{StaticResource WidgetIconButtonStyle}"
+                                        Command="{Binding RefreshClipsCommand}"
+                                        FontSize="12"
+                                        Margin="0,0,2,0"
+                                        ToolTip="Actualizar clips" />
+                                <Button Style="{StaticResource WidgetIconButtonStyle}"
+                                        Margin="0,0,2,0"
+                                        ToolTip="Abrir carpeta de clips"
+                                        Click="OnOpenFolderClick">
+                                    <Viewbox Width="12" Height="12">
+                                        <Canvas Width="16" Height="16">
+                                            <Path Data="M 2,4.5 C 2,3.7 2.7,3 3.5,3 L 6.5,3 L 8,4.5 L 12.5,4.5 C 13.3,4.5 14,5.2 14,6 L 14,12 C 14,12.8 13.3,13.5 12.5,13.5 L 3.5,13.5 C 2.7,13.5 2,12.8 2,12 Z"
+                                                  Stroke="#949BA8"
+                                                  StrokeThickness="1.4"
+                                                  StrokeLineJoin="Round" />
+                                        </Canvas>
+                                    </Viewbox>
+                                </Button>
+                                <Button Content="×"
+                                        Style="{StaticResource WidgetIconButtonStyle}"
+                                        FontSize="13"
+                                        Tag="Clips"
+                                        ToolTip="Ocultar widget"
+                                        Click="OnHideWidgetClick" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <StackPanel Margin="9,8,9,9">
+                        <TextBlock Text="Sin clips recientes"
+                                   FontSize="11"
+                                   Foreground="{StaticResource TextMutedBrush}"
+                                   HorizontalAlignment="Center"
+                                   Margin="0,12"
+                                   Visibility="{Binding HasNoClips, Converter={StaticResource BoolToVis}}" />
+
+                        <ScrollViewer MaxHeight="248"
+                                      VerticalScrollBarVisibility="Auto"
+                                      HorizontalScrollBarVisibility="Disabled"
+                                      Visibility="{Binding HasClips, Converter={StaticResource BoolToVis}}">
+                            <ItemsControl ItemsSource="{Binding Clips}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Background="#10141B"
+                                                BorderBrush="#232A38"
+                                                BorderThickness="1"
+                                                CornerRadius="6"
+                                                Padding="8,6"
+                                                Margin="0,0,0,5">
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding FileName}"
+                                                           FontSize="11.5"
+                                                           FontWeight="Medium"
+                                                           Foreground="{StaticResource TextPrimaryBrush}"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           ToolTip="{Binding FileName}" />
+
+                                                <Grid Margin="0,4,0,0">
+                                                    <TextBlock FontSize="10"
+                                                               Foreground="{StaticResource TextMutedBrush}"
+                                                               VerticalAlignment="Center">
+                                                        <Run Text="{Binding SizeDisplay, Mode=OneWay}" />
+                                                        <Run Text=" · " />
+                                                        <Run Text="{Binding DateDisplay, Mode=OneWay}" />
+                                                    </TextBlock>
+
+                                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                                        <!-- Abrir -->
+                                                        <Button Style="{StaticResource WidgetIconButtonStyle}"
+                                                                Margin="0,0,2,0"
+                                                                ToolTip="Abrir clip"
+                                                                Click="OnOpenClipClick">
+                                                            <Viewbox Width="11" Height="11">
+                                                                <Canvas Width="16" Height="16">
+                                                                    <Path Data="M 4.5,2.5 L 13,8 L 4.5,13.5 Z"
+                                                                          Fill="#D4D9E2" />
+                                                                </Canvas>
+                                                            </Viewbox>
+                                                        </Button>
+
+                                                        <!-- Copiar -->
+                                                        <Button Style="{StaticResource WidgetIconButtonStyle}"
+                                                                Margin="0,0,2,0"
+                                                                ToolTip="Copiar al portapapeles"
+                                                                Click="OnCopyClipClick">
+                                                            <Viewbox Width="11.5" Height="11.5">
+                                                                <Canvas Width="16" Height="16">
+                                                                    <Path Data="M 5.5,5.5 L 13,5.5 L 13,13.5 L 5.5,13.5 Z M 3,10.5 L 3,3 L 10.5,3"
+                                                                          Stroke="#D4D9E2"
+                                                                          StrokeThickness="1.45"
+                                                                          StrokeStartLineCap="Round"
+                                                                          StrokeEndLineCap="Round"
+                                                                          StrokeLineJoin="Round" />
+                                                                </Canvas>
+                                                            </Viewbox>
+                                                        </Button>
+
+                                                        <!-- Comprimir -->
+                                                        <Button Style="{StaticResource WidgetIconButtonStyle}"
+                                                                Command="{Binding DataContext.CompressClipForDiscordCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                CommandParameter="{Binding}"
+                                                                ToolTip="{Binding DataContext.DiscordCompressToolTip, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                Visibility="{Binding IsCompressing, Converter={StaticResource InvBoolToVis}}"
+                                                                Margin="0,0,2,0">
+                                                            <Viewbox Width="11.5" Height="11.5">
+                                                                <Canvas Width="16" Height="16">
+                                                                    <Path Data="M 8,2.5 L 8,13.5 M 1.5,8 L 5.5,8 M 3.5,5.5 L 5.5,8 L 3.5,10.5 M 14.5,8 L 10.5,8 M 12.5,5.5 L 10.5,8 L 12.5,10.5"
+                                                                          Stroke="#D4D9E2"
+                                                                          StrokeThickness="1.45"
+                                                                          StrokeStartLineCap="Round"
+                                                                          StrokeEndLineCap="Round"
+                                                                          StrokeLineJoin="Round" />
+                                                                </Canvas>
+                                                            </Viewbox>
+                                                        </Button>
+
+                                                        <!-- Cancelar compresión -->
+                                                        <Button Style="{StaticResource WidgetDangerIconButtonStyle}"
+                                                                Content="×"
+                                                                FontSize="12"
+                                                                Command="{Binding DataContext.CancelCompressionCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                ToolTip="Cancelar compresión"
+                                                                Visibility="{Binding IsCompressing, Converter={StaticResource BoolToVis}}"
+                                                                Margin="0,0,2,0" />
+
+                                                        <!-- Carpeta -->
+                                                        <Button Style="{StaticResource WidgetIconButtonStyle}"
+                                                                ToolTip="Mostrar en carpeta"
+                                                                Click="OnRevealClipClick">
+                                                            <Viewbox Width="11.5" Height="11.5">
+                                                                <Canvas Width="16" Height="16">
+                                                                    <Path Data="M 2,4.5 C 2,3.7 2.7,3 3.5,3 L 6.5,3 L 8,4.5 L 12.5,4.5 C 13.3,4.5 14,5.2 14,6 L 14,12 C 14,12.8 13.3,13.5 12.5,13.5 L 3.5,13.5 C 2.7,13.5 2,12.8 2,12 Z"
+                                                                          Stroke="#D4D9E2"
+                                                                          StrokeThickness="1.45"
+                                                                          StrokeLineJoin="Round" />
+                                                                </Canvas>
+                                                            </Viewbox>
+                                                        </Button>
+                                                    </StackPanel>
+                                                </Grid>
+
+                                                <StackPanel Margin="0,6,0,0"
+                                                            Visibility="{Binding IsCompressing, Converter={StaticResource BoolToVis}}">
+                                                    <ProgressBar Style="{StaticResource ModernProgressBarStyle}"
+                                                                 Height="3"
+                                                                 Minimum="0"
+                                                                 Maximum="100"
+                                                                 Value="{Binding CompressionProgress, Mode=OneWay}" />
+                                                    <TextBlock Text="{Binding CompressionStatusText}"
+                                                               FontSize="9.5"
+                                                               Foreground="{StaticResource TextMutedBrush}"
+                                                               Margin="0,3,0,0" />
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Canvas>
+
+        <!-- Barra superior flotante compacta con toggles de widgets -->
+        <Border VerticalAlignment="Top"
+                HorizontalAlignment="Center"
+                Margin="0,14,0,0"
+                Background="#EB14181F"
+                BorderBrush="#2C3444"
+                BorderThickness="1"
+                CornerRadius="10"
+                Padding="10,6">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="16"
+                                  ShadowDepth="4"
+                                  Opacity="0.45"
+                                  Color="#000000" />
+            </Border.Effect>
+
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <!-- Logo + estado -->
+                <Border Width="20"
+                        Height="20"
+                        CornerRadius="5"
+                        Background="#191E28"
+                        BorderBrush="{StaticResource BorderStrongBrush}"
+                        BorderThickness="1"
+                        Margin="0,0,7,0">
+                    <Path Data="M 4.5,7.5 A 2,2 0 1 1 4.5,11.5 A 2,2 0 1 1 4.5,7.5 M 10.5,7.5 A 2,2 0 1 1 10.5,11.5 A 2,2 0 1 1 10.5,7.5 M 6.5,11.5 L 12.5,11.5"
+                          Stroke="{StaticResource TextPrimaryBrush}"
+                          StrokeThickness="1.2"
+                          HorizontalAlignment="Center"
+                          VerticalAlignment="Center" />
+                </Border>
+
+                <Ellipse Width="7" Height="7" VerticalAlignment="Center" Margin="0,0,5,0">
+                    <Ellipse.Style>
+                        <Style TargetType="Ellipse">
+                            <Setter Property="Fill" Value="{StaticResource StatusIdleBrush}" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsReplayArmed}" Value="True">
+                                    <Setter Property="Fill" Value="{StaticResource StatusArmedBrush}" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding IsRecording}" Value="True">
+                                    <Setter Property="Fill" Value="{StaticResource StatusRecordingBrush}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Ellipse.Style>
+                </Ellipse>
+
+                <TextBlock Text="{Binding ElapsedText}"
+                           FontSize="11.5"
+                           FontWeight="SemiBold"
+                           Foreground="{StaticResource StatusRecordingBrush}"
+                           Margin="0,0,4,0"
+                           VerticalAlignment="Center"
+                           Visibility="{Binding IsRecording, Converter={StaticResource BoolToVis}}" />
+
+                <Border Width="1" Height="16" Background="#2A3140" Margin="6,0,8,0" VerticalAlignment="Center" />
+
+                <!-- Toggles de widgets -->
+                <ToggleButton x:Name="CaptureWidgetToggle"
+                              Style="{StaticResource OverlayBarToggleStyle}"
+                              Margin="0,0,3,0"
+                              ToolTip="Mostrar u ocultar widget de captura"
+                              Click="OnWidgetToggleClick">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Viewbox Width="12" Height="12" Margin="0,0,5,0">
+                            <Canvas Width="16" Height="16">
+                                <Path Data="M 2,4 L 14,4 L 14,12 L 2,12 Z M 5.5,8 L 10.5,8"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}"
+                                      StrokeThickness="1.5"
+                                      StrokeLineJoin="Round"
+                                      StrokeStartLineCap="Round"
+                                      StrokeEndLineCap="Round" />
+                            </Canvas>
+                        </Viewbox>
+                        <TextBlock Text="Captura" VerticalAlignment="Center" />
+                    </StackPanel>
+                </ToggleButton>
+
+                <ToggleButton x:Name="AudioWidgetToggle"
+                              Style="{StaticResource OverlayBarToggleStyle}"
+                              Margin="0,0,3,0"
+                              ToolTip="Mostrar u ocultar widget de audio rápido"
+                              Click="OnWidgetToggleClick">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Viewbox Width="12" Height="12" Margin="0,0,5,0">
+                            <Canvas Width="16" Height="16">
+                                <Path Data="M 2,6 L 5.5,6 L 9.5,2.5 L 9.5,13.5 L 5.5,10 L 2,10 Z M 12,5.5 C 13.5,6.8 13.5,9.2 12,10.5"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}"
+                                      StrokeThickness="1.5"
+                                      StrokeStartLineCap="Round"
+                                      StrokeEndLineCap="Round"
+                                      StrokeLineJoin="Round" />
+                            </Canvas>
+                        </Viewbox>
+                        <TextBlock Text="Audio" VerticalAlignment="Center" />
+                    </StackPanel>
+                </ToggleButton>
+
+                <ToggleButton x:Name="ClipsWidgetToggle"
+                              Style="{StaticResource OverlayBarToggleStyle}"
+                              ToolTip="Mostrar u ocultar widget de clips recientes"
+                              Click="OnWidgetToggleClick">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Viewbox Width="12" Height="12" Margin="0,0,5,0">
+                            <Canvas Width="16" Height="16">
+                                <Path Data="M 2,3.5 L 14,3.5 L 14,12.5 L 2,12.5 Z M 6.5,5.8 L 10.5,8 L 6.5,10.2 Z"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}"
+                                      StrokeThickness="1.35"
+                                      StrokeLineJoin="Round" />
+                            </Canvas>
+                        </Viewbox>
+                        <TextBlock Text="Clips" VerticalAlignment="Center" />
+                    </StackPanel>
+                </ToggleButton>
+
+                <Border Width="1" Height="16" Background="#2A3140" Margin="8,0" VerticalAlignment="Center" />
+
+                <!-- Reloj y acciones -->
+                <TextBlock x:Name="ClockText"
+                           Text="00:00"
+                           FontSize="11.5"
+                           FontWeight="Medium"
+                           Foreground="{StaticResource TextSecondaryBrush}"
+                           VerticalAlignment="Center"
+                           Margin="0,0,8,0" />
+
+                <Button Content="↺"
+                        Style="{StaticResource WidgetIconButtonStyle}"
+                        FontSize="12.5"
+                        Margin="0,0,4,0"
+                        ToolTip="Restablecer posición de widgets"
+                        Click="OnResetLayoutClick" />
+
+                <Button Content="Mai-Tape"
+                        Style="{StaticResource SecondaryButtonStyle}"
+                        Padding="8,3"
+                        FontSize="11"
+                        Margin="0,0,4,0"
+                        Focusable="False"
+                        ToolTip="Abrir ventana principal"
+                        Click="OnOpenMainWindowClick" />
+
+                <Button Content="×"
+                        Style="{StaticResource WidgetIconButtonStyle}"
+                        FontSize="14"
+                        ToolTip="Cerrar overlay (Esc)"
+                        Click="OnCloseClick" />
+            </StackPanel>
+        </Border>
+
+        <!-- Píldora discreta de feedback inline -->
+        <Border x:Name="FeedbackBorder"
+                VerticalAlignment="Top"
+                HorizontalAlignment="Center"
+                Margin="0,60,0,0"
+                Background="#EB14181F"
+                BorderBrush="#334158"
+                BorderThickness="1"
+                CornerRadius="12"
+                Padding="12,5"
+                IsHitTestVisible="False"
+                Visibility="Collapsed">
+            <TextBlock x:Name="FeedbackText"
+                       FontSize="11.5"
+                       Foreground="#8AB4F8" />
+        </Border>
+    </Grid>
+</Window>

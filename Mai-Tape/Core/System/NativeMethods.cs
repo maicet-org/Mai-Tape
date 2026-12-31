@@ -37,6 +37,12 @@ internal static class NativeMethods
     public const int SW_RESTORE = 9;
     public const int ASFW_ANY = -1;
 
+    public const uint SWP_NOZORDER = 0x0004;
+    public const uint SWP_NOACTIVATE = 0x0010;
+    public const uint SWP_SHOWWINDOW = 0x0040;
+    public const int MDT_EFFECTIVE_DPI = 0;
+
+    public static readonly nint HWND_TOPMOST = new(-1);
     public static readonly nint HWND_MESSAGE = new(-3);
     public static readonly nint HWND_BROADCAST = new(0xFFFF);
     public const uint WM_SETTINGCHANGE = 0x001A;
@@ -159,6 +165,20 @@ internal static class NativeMethods
 
     [DllImport("user32.dll")]
     public static extern nint MonitorFromWindow(nint hwnd, uint dwFlags);
+
+    [DllImport("user32.dll")]
+    public static extern nint MonitorFromPoint(POINT pt, uint dwFlags);
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool GetCursorPos(out POINT lpPoint);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool SetWindowPos(nint hWnd, nint hWndInsertAfter, int X, int Y, int cx, int cy, uint uFlags);
+
+    [DllImport("shcore.dll")]
+    public static extern int GetDpiForMonitor(nint hmonitor, int dpiType, out uint dpiX, out uint dpiY);
 
     [DllImport("user32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]

@@ -20,6 +20,7 @@ public sealed class TrayService : IDisposable
     private bool _disposed;
 
     public event EventHandler? OpenWindowRequested;
+    public event EventHandler? OpenOverlayRequested;
     public event EventHandler? ToggleReplayRequested;
     public event EventHandler? OpenClipsFolderRequested;
     public event EventHandler? ExitRequested;
@@ -46,6 +47,9 @@ public sealed class TrayService : IDisposable
         };
         _replayItem.Click += (_, _) => ToggleReplayRequested?.Invoke(this, EventArgs.Empty);
 
+        var overlayItem = new WinForms.ToolStripMenuItem("Abrir overlay");
+        overlayItem.Click += (_, _) => OpenOverlayRequested?.Invoke(this, EventArgs.Empty);
+
         var openItem = new WinForms.ToolStripMenuItem("Abrir Mai-Tape");
         openItem.Click += (_, _) => OpenWindowRequested?.Invoke(this, EventArgs.Empty);
 
@@ -58,6 +62,7 @@ public sealed class TrayService : IDisposable
         _menu.Items.Add(_statusItem);
         _menu.Items.Add(new WinForms.ToolStripSeparator());
         _menu.Items.Add(_replayItem);
+        _menu.Items.Add(overlayItem);
         _menu.Items.Add(openItem);
         _menu.Items.Add(folderItem);
         _menu.Items.Add(new WinForms.ToolStripSeparator());

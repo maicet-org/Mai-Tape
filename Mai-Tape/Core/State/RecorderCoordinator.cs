@@ -27,6 +27,8 @@ public sealed class RecorderCoordinator : IDisposable
     private readonly IRecorderEngine _engine;
     private readonly SynchronizationContext? _syncContext;
     private readonly SemaphoreSlim _gate = new(1, 1);
+    private readonly object _ignoredHandlesLock = new();
+    private readonly HashSet<nint> _ignoredForegroundHandles = new();
 
     private RecorderMode _mode = RecorderMode.Idle;
     private bool _isReplayArmed;
@@ -47,13 +49,15 @@ public sealed class RecorderCoordinator : IDisposable
         _isReplayArmed,
         _targetLabel,
         _startedAt,
-        _engine.IsEngineImplemented);
+        _engine.IsEngineImplemented,
+        _recordedWindowHandle);
 
     public event EventHandler<RecorderSnapshot>? StateChanged;
     public event EventHandler<NotificationPayload>? NotificationRequested;
     public event EventHandler<IReadOnlyDictionary<HotkeyAction, string?>>? HotkeyConflictsChanged;
     public event EventHandler<ClipSavedEventArgs>? ClipSaved;
     public event EventHandler? WindowPickerRequested;
+    public event EventHandler? OverlayToggleRequested;
     public event EventHandler? RecordingStarting;
 
     public RecorderCoordinator(
@@ -111,6 +115,49 @@ public sealed class RecorderCoordinator : IDisposable
         else
         {
             ReloadHotkeys();
+        }
+    }
+
+    public void RegisterIgnoredForegroundWindow(nint hwnd)
+    {
+        if (hwnd == 0)
+        {
+            return;
+        }
+
+        lock (_ignoredHandlesLock)
+        {
+            _ignoredForegroundHandles.Add(hwnd);
+        }
+    }
+
+    public void UnregisterIgnoredForegroundWindow(nint hwnd)
+    {
+        if (hwnd == 0)
+        {
+            return;
+        }
+
+        lock (_ignoredHandlesLock)
+        {
+            _ignoredForegroundHandles.Remove(hwnd);
+        }
+    }
+
+    public void RequestWindowPicker() => RaiseWindowPickerRequested();
+
+    public void RequestToggleOverlay() => RaiseOverlayToggleRequested();
+
+    private bool IsIgnoredForegroundWindow(nint hwnd)
+    {
+        if (hwnd == 0)
+        {
+            return false;
+        }
+
+        lock (_ignoredHandlesLock)
+        {
+            return _ignoredForegroundHandles.Contains(hwnd);
         }
     }
 
@@ -179,7 +226,7 @@ public sealed class RecorderCoordinator : IDisposable
         }
     }
 
-    public async Task ToggleActiveWindowAsync()
+    public async Task ToggleActiveWindowAsync(WindowInfo? preferredTarget = null)
     {
         await _gate.WaitAsync();
         try
@@ -195,11 +242,22 @@ public sealed class RecorderCoordinator : IDisposable
                 await StopRecordingInternalAsync("Grabación anterior detenida.");
             }
 
-            WindowInfo? target = WindowEnumerator.GetForegroundWindowInfo();
+            WindowInfo? target = preferredTarget is not null
+                ? WindowEnumerator.GetWindowInfo(preferredTarget.Handle)
+                : WindowEnumerator.GetForegroundWindowInfo();
+
             if (target is null)
             {
                 Notify("Sin ventana enfocada", "No hay una ventana válida en foco para capturar.", isError: true, SoundCue.Error);
                 return;
+            }
+
+            if (preferredTarget is not null && NativeMethods.GetForegroundWindow() != target.Handle)
+            {
+                _ = NativeMethods.AllowSetForegroundWindow(NativeMethods.ASFW_ANY);
+                _ = NativeMethods.BringWindowToTop(target.Handle);
+                _ = NativeMethods.SetForegroundWindow(target.Handle);
+                await Task.Delay(80);
             }
 
             await StartWindowCaptureInternalAsync(target, RecorderMode.RecordingActiveWindow, "ActiveWin");
@@ -802,6 +860,9 @@ public sealed class RecorderCoordinator : IDisposable
                         RaiseWindowPickerRequested();
                     }
                     break;
+                case HotkeyAction.ToggleOverlay:
+                    RaiseOverlayToggleRequested();
+                    break;
             }
         }
         catch (ObjectDisposedException)
@@ -817,6 +878,11 @@ public sealed class RecorderCoordinator : IDisposable
     private async void OnForegroundWindowChanged(object? sender, WindowInfo? info)
     {
         if (_disposed || _mode != RecorderMode.RecordingActiveWindow || _recordedWindowHandle == 0)
+        {
+            return;
+        }
+
+        if (info is not null && IsIgnoredForegroundWindow(info.Handle))
         {
             return;
         }
@@ -1053,6 +1119,25 @@ public sealed class RecorderCoordinator : IDisposable
         }
 
         WindowPickerRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void RaiseOverlayToggleRequested()
+    {
+        if (_disposed) return;
+
+        if (_syncContext is not null && SynchronizationContext.Current != _syncContext)
+        {
+            _syncContext.Post(_ =>
+            {
+                if (!_disposed)
+                {
+                    OverlayToggleRequested?.Invoke(this, EventArgs.Empty);
+                }
+            }, null);
+            return;
+        }
+
+        OverlayToggleRequested?.Invoke(this, EventArgs.Empty);
     }
 
     private void RaiseRecordingStarting()

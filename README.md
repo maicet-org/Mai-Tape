@@ -12,6 +12,8 @@ Grabador liviano de clips para Windows, pensado para guardar momentos rápidos y
 - **Audio del sistema y micrófono:** captura independiente con control de volumen (WASAPI) y reconexión automática si cambias o desconectas auriculares/micrófono.
 - **Compresión de clips:** reduce el peso de cualquier video por debajo del tamaño objetivo elegido (`10`, `20`, `25`, `50`, `100 MB` o `1 GB`) usando FFmpeg, con compresión automática opcional, límite máximo de duración y copiado automático al portapapeles para pegarlo directo con `Ctrl+V`.
 - **Actualizaciones integradas:** comprueba nuevas versiones desde GitHub Releases y se actualiza desde dentro de la aplicación conservando tu configuración y clips.
+- **Overlay interactivo con widgets movibles:** presiona `Alt + G` para abrir una barra superior compacta con toggles (**Captura**, **Audio** y **Clips**) y widgets independientes en las esquinas (excluidos de la captura), que puedes mostrar, ocultar y arrastrar libremente con persistencia automática de su posición.
+- **Indicador flotante al grabar ventana:** píldora discreta arrastrable con punto rojo, tiempo transcurrido y botones rápidos (*Abrir overlay* y *Detener*) visible únicamente al grabar una ventana, nunca en pantalla completa. Muestra el nombre de la ventana solo al grabar una ventana específica (`Alt + F7`).
 - **Interfaz discreta y personalizable:** tema oscuro minimalista, estilos de sonido de notificación con vista previa, avisos flotantes excluidos de la captura con botones rápidos de ícono (*Comprimir*, *Copiar* y *Abrir ubicación*), y silenciado automático mientras hay una grabación en curso.
 
 ## Atajos predeterminados
@@ -24,6 +26,7 @@ Todos los atajos se pueden personalizar desde **Atajos y General**.
 | Grabar / detener pantalla completa | `Alt + F9` |
 | Grabar / detener ventana actual | `Alt + F8` |
 | Elegir y grabar ventana específica | `Alt + F7` |
+| Abrir / cerrar overlay interactivo | `Alt + G` |
 
 ## Instalación
 
@@ -64,7 +67,7 @@ Requisitos para desarrollo: **.NET 10 SDK** (Windows) y opcionalmente **Inno Set
 dotnet build Mai-Tape\Mai-Tape.csproj -c Release
 
 # Publicar paquete autocontenido + ZIP + SHA256SUMS.txt (+ instalador si Inno Setup 6 está instalado)
-.\scripts\publish.ps1 -Version "1.1.0"
+.\scripts\publish.ps1 -Version "1.2.0"
 ```
 
 ### Publicar una nueva versión en GitHub
@@ -72,8 +75,8 @@ dotnet build Mai-Tape\Mai-Tape.csproj -c Release
 El workflow [`.github/workflows/release.yml`](.github/workflows/release.yml) compila y publica automáticamente el instalador `.exe`, el `.zip` portable y `SHA256SUMS.txt` en GitHub Releases cada vez que subes un tag con formato `vX.Y.Z`:
 
 ```powershell
-git tag v1.1.0
-git push origin v1.1.0
+git tag v1.2.0
+git push origin v1.2.0
 ```
 
 ## Licencia

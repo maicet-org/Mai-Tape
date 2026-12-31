@@ -112,10 +112,19 @@ public sealed class ConfigService
         config.ReplayBuffer ??= new ReplayBufferSettings();
         config.Discord ??= new DiscordSettings();
         config.Hotkeys ??= new HotkeySettings();
+        config.Overlay ??= new OverlaySettings();
+        config.Overlay.CapturePosition = SanitizeWidgetPosition(config.Overlay.CapturePosition);
+        config.Overlay.AudioPosition = SanitizeWidgetPosition(config.Overlay.AudioPosition);
+        config.Overlay.ClipsPosition = SanitizeWidgetPosition(config.Overlay.ClipsPosition);
 
         if (!Enum.IsDefined(config.OverlayCorner))
         {
             config.OverlayCorner = OverlayCorner.BottomRight;
+        }
+
+        if (!Enum.IsDefined(config.RecordingIndicatorCorner))
+        {
+            config.RecordingIndicatorCorner = OverlayCorner.TopRight;
         }
 
         if (!Enum.IsDefined(config.NotificationSoundPack))
@@ -142,6 +151,7 @@ public sealed class ConfigService
         config.Hotkeys.ToggleFullscreen = SanitizeHotkey(config.Hotkeys.ToggleFullscreen, new HotkeyBinding(HotkeyModifiers.Alt, 0x78));
         config.Hotkeys.ToggleActiveWindow = SanitizeHotkey(config.Hotkeys.ToggleActiveWindow, new HotkeyBinding(HotkeyModifiers.Alt, 0x77));
         config.Hotkeys.ToggleSelectedWindow = SanitizeHotkey(config.Hotkeys.ToggleSelectedWindow, new HotkeyBinding(HotkeyModifiers.Alt, 0x76));
+        config.Hotkeys.ToggleOverlay = SanitizeHotkey(config.Hotkeys.ToggleOverlay, new HotkeyBinding(HotkeyModifiers.Alt, 0x47));
 
         config.Video.Fps = config.Video.Fps switch
         {
@@ -176,6 +186,22 @@ public sealed class ConfigService
             <= 300 => 300,
             _ => 600
         };
+    }
+
+    private static OverlayWidgetPosition SanitizeWidgetPosition(OverlayWidgetPosition? position)
+    {
+        position ??= new OverlayWidgetPosition();
+        if (position.X.HasValue && (double.IsNaN(position.X.Value) || double.IsInfinity(position.X.Value)))
+        {
+            position.X = null;
+        }
+
+        if (position.Y.HasValue && (double.IsNaN(position.Y.Value) || double.IsInfinity(position.Y.Value)))
+        {
+            position.Y = null;
+        }
+
+        return position;
     }
 
     private static bool IsValidDirectoryPath(string path)

@@ -28,7 +28,8 @@ public sealed record RecorderSnapshot(
     bool IsReplayArmed,
     string TargetLabel,
     DateTimeOffset? StartedAt,
-    bool IsEngineImplemented)
+    bool IsEngineImplemented,
+    nint TargetWindowHandle = 0)
 {
     public TrayStatus TrayStatus => Mode != RecorderMode.Idle
         ? TrayStatus.Recording

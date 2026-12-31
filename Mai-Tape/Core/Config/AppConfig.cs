@@ -31,7 +31,8 @@ public enum HotkeyAction
     SaveReplay,
     ToggleFullscreen,
     ToggleActiveWindow,
-    ToggleSelectedWindow
+    ToggleSelectedWindow,
+    ToggleOverlay
 }
 
 public enum OverlayCorner
@@ -214,6 +215,7 @@ public sealed class HotkeySettings
     public HotkeyBinding ToggleFullscreen { get; set; } = new(HotkeyModifiers.Alt, 0x78);   // Alt + F9
     public HotkeyBinding ToggleActiveWindow { get; set; } = new(HotkeyModifiers.Alt, 0x77); // Alt + F8
     public HotkeyBinding ToggleSelectedWindow { get; set; } = new(HotkeyModifiers.Alt, 0x76); // Alt + F7
+    public HotkeyBinding ToggleOverlay { get; set; } = new(HotkeyModifiers.Alt, 0x47);      // Alt + G
 
     public HotkeyBinding GetBinding(HotkeyAction action) => action switch
     {
@@ -221,6 +223,7 @@ public sealed class HotkeySettings
         HotkeyAction.ToggleFullscreen => ToggleFullscreen,
         HotkeyAction.ToggleActiveWindow => ToggleActiveWindow,
         HotkeyAction.ToggleSelectedWindow => ToggleSelectedWindow,
+        HotkeyAction.ToggleOverlay => ToggleOverlay,
         _ => throw new ArgumentOutOfRangeException(nameof(action), action, null)
     };
 
@@ -240,10 +243,29 @@ public sealed class HotkeySettings
             case HotkeyAction.ToggleSelectedWindow:
                 ToggleSelectedWindow = binding;
                 break;
+            case HotkeyAction.ToggleOverlay:
+                ToggleOverlay = binding;
+                break;
             default:
                 throw new ArgumentOutOfRangeException(nameof(action), action, null);
         }
     }
+}
+
+public sealed class OverlayWidgetPosition
+{
+    public double? X { get; set; }
+    public double? Y { get; set; }
+}
+
+public sealed class OverlaySettings
+{
+    public bool ShowCaptureWidget { get; set; } = true;
+    public bool ShowAudioWidget { get; set; } = true;
+    public bool ShowClipsWidget { get; set; } = true;
+    public OverlayWidgetPosition CapturePosition { get; set; } = new();
+    public OverlayWidgetPosition AudioPosition { get; set; } = new();
+    public OverlayWidgetPosition ClipsPosition { get; set; } = new();
 }
 
 public sealed class AppConfig
@@ -257,6 +279,8 @@ public sealed class AppConfig
     public bool ShowNotifications { get; set; } = true;
     public bool CheckForUpdatesOnStartup { get; set; } = true;
     public OverlayCorner OverlayCorner { get; set; } = OverlayCorner.BottomRight;
+    public bool ShowRecordingIndicator { get; set; } = true;
+    public OverlayCorner RecordingIndicatorCorner { get; set; } = OverlayCorner.TopRight;
     public string? PreferredMonitorDeviceName { get; set; }
 
     public VideoSettings Video { get; set; } = new();
@@ -264,6 +288,7 @@ public sealed class AppConfig
     public ReplayBufferSettings ReplayBuffer { get; set; } = new();
     public DiscordSettings Discord { get; set; } = new();
     public HotkeySettings Hotkeys { get; set; } = new();
+    public OverlaySettings Overlay { get; set; } = new();
 
     public static string GetDefaultOutputDirectory()
     {

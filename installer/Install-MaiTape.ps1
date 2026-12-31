@@ -59,7 +59,7 @@ function Read-YesNo([string]$prompt, [bool]$defaultYes) {
 }
 
 Write-Host "========================================" -ForegroundColor DarkCyan
-Write-Host "       Instalador de Mai-Tape v1.1.0    " -ForegroundColor White
+Write-Host "       Instalador de Mai-Tape v1.2.0    " -ForegroundColor White
 Write-Host "========================================" -ForegroundColor DarkCyan
 Write-Host ""
 
@@ -138,7 +138,7 @@ $uninstallKey = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Mai-T
 New-Item -Path $uninstallKey -Force | Out-Null
 $uninstallCmd = "powershell.exe -NoProfile -ExecutionPolicy Bypass -File `"$(Join-Path $InstallDir 'Uninstall-MaiTape.ps1')`""
 Set-ItemProperty -Path $uninstallKey -Name "DisplayName" -Value "Mai-Tape" -Type String
-Set-ItemProperty -Path $uninstallKey -Name "DisplayVersion" -Value "1.1.0" -Type String
+Set-ItemProperty -Path $uninstallKey -Name "DisplayVersion" -Value "1.2.0" -Type String
 Set-ItemProperty -Path $uninstallKey -Name "Publisher" -Value "Mai-Tape" -Type String
 Set-ItemProperty -Path $uninstallKey -Name "InstallLocation" -Value $InstallDir -Type String
 Set-ItemProperty -Path $uninstallKey -Name "DisplayIcon" -Value $installedExe -Type String

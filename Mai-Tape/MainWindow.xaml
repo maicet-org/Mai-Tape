@@ -229,15 +229,21 @@
                                     <TextBlock Text="Captura clips instantáneos, pantalla completa o una ventana específica."
                                                Style="{StaticResource SectionSubtitleStyle}" />
                                 </StackPanel>
-                                <Border Grid.Column="1"
-                                        Style="{StaticResource BadgeBorderStyle}"
-                                        VerticalAlignment="Center"
-                                        Visibility="{Binding IsPhase1Stub, Converter={StaticResource BoolToVis}}"
-                                        ToolTip="La captura real de video se conecta en la Fase 2.">
-                                    <TextBlock Text="Modo prueba (Fase 1)"
-                                               FontSize="11"
-                                               Foreground="{StaticResource TextSecondaryBrush}" />
-                                </Border>
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Border Style="{StaticResource BadgeBorderStyle}"
+                                            VerticalAlignment="Center"
+                                            Margin="0,0,10,0"
+                                            Visibility="{Binding IsPhase1Stub, Converter={StaticResource BoolToVis}}"
+                                            ToolTip="La captura real de video se conecta en la Fase 2.">
+                                        <TextBlock Text="Modo prueba (Fase 1)"
+                                                   FontSize="11"
+                                                   Foreground="{StaticResource TextSecondaryBrush}" />
+                                    </Border>
+                                    <Button Content="Abrir overlay"
+                                            Style="{StaticResource SecondaryButtonStyle}"
+                                            Command="{Binding OpenOverlayCommand}"
+                                            ToolTip="Abrir el overlay interactivo flotante" />
+                                </StackPanel>
                             </Grid>
 
                             <!-- Tarjeta de estado en vivo -->
@@ -1071,7 +1077,7 @@
                                                             ConflictMessage="{Binding ActiveWindowConflict}" />
                                     </Grid>
 
-                                    <Grid>
+                                    <Grid Margin="0,0,0,10">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*" />
                                             <ColumnDefinition Width="220" />
@@ -1080,6 +1086,17 @@
                                         <controls:HotkeyBox Grid.Column="1"
                                                             Binding="{Binding SelectedWindowHotkey, Mode=TwoWay}"
                                                             ConflictMessage="{Binding SelectedWindowConflict}" />
+                                    </Grid>
+
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="220" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="Abrir / cerrar overlay interactivo" Style="{StaticResource FieldLabelStyle}" />
+                                        <controls:HotkeyBox Grid.Column="1"
+                                                            Binding="{Binding OverlayHotkey, Mode=TwoWay}"
+                                                            ConflictMessage="{Binding OverlayConflict}" />
                                     </Grid>
                                 </StackPanel>
                             </Border>
@@ -1174,6 +1191,39 @@
                                                 Content="Probar"
                                                 Style="{StaticResource SecondaryButtonStyle}"
                                                 Command="{Binding TestOverlayCommand}" />
+                                    </Grid>
+
+                                    <Grid Margin="0,0,0,12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="Indicador flotante al grabar ventana" Style="{StaticResource FieldLabelStyle}" />
+                                            <TextBlock Text="Muestra un aviso discreto con el tiempo transcurrido al grabar una ventana (nunca aparece en pantalla completa)." Style="{StaticResource FieldHintStyle}" />
+                                        </StackPanel>
+                                        <CheckBox Grid.Column="1"
+                                                  Style="{StaticResource SwitchToggleStyle}"
+                                                  IsChecked="{Binding ShowRecordingIndicator}" />
+                                    </Grid>
+
+                                    <Grid Margin="0,0,0,12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="200" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="Posición del indicador de grabación" Style="{StaticResource FieldLabelStyle}" />
+                                            <TextBlock Text="Esquina inicial donde se ubica al comenzar a grabar una ventana." Style="{StaticResource FieldHintStyle}" />
+                                        </StackPanel>
+                                        <ComboBox Grid.Column="1"
+                                                  Style="{StaticResource ModernComboBoxStyle}"
+                                                  ItemsSource="{Binding OverlayCornerOptions}"
+                                                  DisplayMemberPath="Label"
+                                                  SelectedValuePath="Value"
+                                                  SelectedValue="{Binding RecordingIndicatorCorner}"
+                                                  IsEnabled="{Binding ShowRecordingIndicator}"
+                                                  Margin="12,0,0,0" />
                                     </Grid>
 
                                     <Grid Margin="0,0,0,12">

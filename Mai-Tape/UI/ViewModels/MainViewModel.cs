@@ -72,6 +72,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     private string? _fullscreenConflict;
     private string? _activeWindowConflict;
     private string? _selectedWindowConflict;
+    private string? _overlayConflict;
 
     public ObservableCollection<MonitorInfo> Monitors { get; } = new();
     public ObservableCollection<WindowInfo> OpenWindows { get; } = new();
@@ -154,6 +155,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
     public RelayCommand ToggleReplayCommand { get; }
     public RelayCommand SaveReplayCommand { get; }
+    public RelayCommand OpenOverlayCommand { get; }
     public RelayCommand ToggleFullscreenCommand { get; }
     public RelayCommand ToggleActiveWindowCommand { get; }
     public RelayCommand ToggleSelectedWindowCommand { get; }
@@ -245,7 +247,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         };
 
         ToggleReplayCommand = new RelayCommand(async () => await _coordinator.SetReplayBufferAsync(!IsReplayArmed));
-        SaveReplayCommand = new RelayCommand(async () => await _coordinator.SaveReplayClipAsync(), () => IsReplayArmed);
+        SaveReplayCommand = new RelayCommand(async () => await _coordinator.SaveReplayClipAsync(), () => IsReplayArmed && !IsRecording);
+        OpenOverlayCommand = new RelayCommand(() => _coordinator.RequestToggleOverlay());
         ToggleFullscreenCommand = new RelayCommand(async () => await _coordinator.ToggleFullscreenAsync());
         ToggleActiveWindowCommand = new RelayCommand(async () => await _coordinator.ToggleActiveWindowAsync());
         ToggleSelectedWindowCommand = new RelayCommand(
@@ -384,7 +387,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         {
             Version? version = typeof(MainViewModel).Assembly.GetName().Version;
             return version is null
-                ? "v1.1.0"
+                ? "v1.2.0"
                 : $"v{version.Major}.{version.Minor}.{Math.Max(0, version.Build)}";
         }
     }
@@ -936,10 +939,23 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         }
     }
 
+    public HotkeyBinding OverlayHotkey
+    {
+        get => _configService.Current.Hotkeys.ToggleOverlay;
+        set
+        {
+            _configService.Current.Hotkeys.ToggleOverlay = value;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(OverlayBadgeText));
+            SaveAndReloadHotkeys();
+        }
+    }
+
     public string SaveReplayBadgeText => SaveReplayHotkey.DisplayText;
     public string FullscreenBadgeText => FullscreenHotkey.DisplayText;
     public string ActiveWindowBadgeText => ActiveWindowHotkey.DisplayText;
     public string SelectedWindowBadgeText => SelectedWindowHotkey.DisplayText;
+    public string OverlayBadgeText => OverlayHotkey.DisplayText;
 
     public string? SaveReplayConflict
     {
@@ -963,6 +979,12 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     {
         get => _selectedWindowConflict;
         private set => SetProperty(ref _selectedWindowConflict, value);
+    }
+
+    public string? OverlayConflict
+    {
+        get => _overlayConflict;
+        private set => SetProperty(ref _overlayConflict, value);
     }
 
     // General
@@ -1046,6 +1068,34 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             if (_configService.Current.OverlayCorner != value)
             {
                 _configService.Current.OverlayCorner = value;
+                OnPropertyChanged();
+                ScheduleConfigSave();
+            }
+        }
+    }
+
+    public bool ShowRecordingIndicator
+    {
+        get => _configService.Current.ShowRecordingIndicator;
+        set
+        {
+            if (_configService.Current.ShowRecordingIndicator != value)
+            {
+                _configService.Current.ShowRecordingIndicator = value;
+                OnPropertyChanged();
+                ScheduleConfigSave();
+            }
+        }
+    }
+
+    public OverlayCorner RecordingIndicatorCorner
+    {
+        get => _configService.Current.RecordingIndicatorCorner;
+        set
+        {
+            if (_configService.Current.RecordingIndicatorCorner != value)
+            {
+                _configService.Current.RecordingIndicatorCorner = value;
                 OnPropertyChanged();
                 ScheduleConfigSave();
             }
@@ -1832,6 +1882,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(ActiveWindowBadgeText));
         OnPropertyChanged(nameof(SelectedWindowHotkey));
         OnPropertyChanged(nameof(SelectedWindowBadgeText));
+        OnPropertyChanged(nameof(OverlayHotkey));
+        OnPropertyChanged(nameof(OverlayBadgeText));
         SaveAndReloadHotkeys();
     }
 
@@ -2044,6 +2096,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         FullscreenConflict = conflicts.GetValueOrDefault(HotkeyAction.ToggleFullscreen);
         ActiveWindowConflict = conflicts.GetValueOrDefault(HotkeyAction.ToggleActiveWindow);
         SelectedWindowConflict = conflicts.GetValueOrDefault(HotkeyAction.ToggleSelectedWindow);
+        OverlayConflict = conflicts.GetValueOrDefault(HotkeyAction.ToggleOverlay);
     }
 
     private void OnForegroundWindowChanged(object? sender, WindowInfo? info)
