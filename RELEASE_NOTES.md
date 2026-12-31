@@ -1,17 +1,13 @@
 ## Novedades en v1.2.0
 
-### Overlay interactivo con widgets movibles
-- **Panel modular estilo Xbox Game Bar:** presiona `Alt + G` (personalizable en *Atajos y General*) o usa el botón **Abrir overlay** para mostrar widgets compactos y separados en las esquinas sobre un fondo sutil excluido de la captura.
-- **Barra superior de control:** activa o desactiva rápidamente cada widget (**Captura**, **Audio** y **Clips**), consulta el estado en vivo y el reloj, restablece las posiciones con un clic o abre la ventana principal.
-- **Widgets independientes y arrastrables:** mueve libremente **Captura**, **Audio rápido** y **Clips recientes** desde su barra de título; su visibilidad y posición se guardan automáticamente.
-- **Acciones rápidas compactas:** guarda el *Clip instantáneo*, inicia/detiene *Pantalla completa*, *Ventana actual* o *Elegir ventana*, ajusta el volumen de *Sonido de la PC* y *Micrófono*, y abre, copia, comprime o localiza clips recientes con botones de ícono.
-- **Navegación fluida:** ciérralo haciendo clic en el fondo, con `Esc` o volviendo a presionar el atajo; al cerrarse devuelve el foco a la ventana anterior. También disponible desde el menú de la bandeja del sistema.
+### Overlay interactivo
+- **Acceso rápido con `Alt + G`:** abre un menú flotante sobre la pantalla (sin aparecer en tus grabaciones) para controlar Mai-Tape sin salir de lo que estás haciendo. Puedes personalizar el atajo en *Atajos y General* o abrirlo desde la bandeja del sistema.
+- **Paneles compactos y movibles:** muestra, oculta y mueve libremente los paneles de **Captura**, **Audio rápido** y **Clips recientes**; sus posiciones se guardan automáticamente.
+- **Todo a mano:** guarda clips instantáneos, inicia o detiene grabaciones, ajusta el volumen del sonido de la PC y del micrófono, y abre, copia o comprime tus clips recientes.
 
-### Indicador flotante de grabación
-- **Píldora discreta en pantalla:** muestra un punto rojo pulsante, el tiempo transcurrido y botones rápidos para **Abrir overlay** y **Detener grabación**.
-- **Sin texto innecesario:** al grabar la *Ventana actual* (`Alt + F8`) muestra únicamente el indicador compacto; el nombre de la ventana se muestra solo al grabar una *Ventana específica* (`Alt + F7`).
-- **Sin robar foco y arrastrable:** puedes moverla a cualquier lugar del monitor sin interrumpir lo que estás haciendo.
-- **Visible solo en grabación de ventana:** aparece únicamente en los modos *Ventana actual* y *Ventana específica*, **nunca** en *Pantalla completa*. Puedes activarla o elegir su esquina inicial en *Atajos y General*.
+### Indicador de grabación
+- **Aviso compacto en pantalla:** muestra un punto rojo, el tiempo transcurrido y botones rápidos para abrir el overlay o detener la grabación. Puedes arrastrarlo a cualquier lugar de la pantalla.
+- **Solo al grabar ventanas:** aparece únicamente al grabar la *Ventana actual* (`Alt + F8`) o una *Ventana específica* (`Alt + F7`, donde también indica qué ventana se está grabando), nunca en *Pantalla completa*. Puedes activarlo o cambiar su esquina desde *Atajos y General*.
 
 ---
 
